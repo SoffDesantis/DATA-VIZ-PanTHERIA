@@ -1,0 +1,61 @@
+{
+  "steps": [
+    {
+      "label": "Righe iniziali COMBINE (reported)",
+      "count": 6263
+    },
+    {
+      "label": "Specie uniche (deduplicate su binomial)",
+      "count": 6234
+    },
+    {
+      "label": "Con massa corporea adulta > 0",
+      "count": 6004
+    },
+    {
+      "label": "Escluse: Data Deficient (DD)",
+      "count": -659
+    },
+    {
+      "label": "Escluse: Estinte (EX / EW)",
+      "count": -81
+    },
+    {
+      "label": "Escluse: Non abbinate a IUCN Red List",
+      "count": -500
+    },
+    {
+      "label": "Regola strato Marino (soglia n >= 30)",
+      "count": 0,
+      "note": "Mantenute 115 specie marine (>= 30)"
+    },
+    {
+      "label": "Totale specie valide nel dataset finale",
+      "count": 4764
+    }
+  ],
+  "view_completeness": {
+    "vista1_waffle": 4764,
+    "vista2_longevity": 2439,
+    "vista2_gestation": 2138,
+    "vista3_reproduction": 2115,
+    "vista4_stratum_habitat": 4576,
+    "vista5_activity_diet": 4243,
+    "vista6_7_complete_8_vars": 1665
+  },
+  "stratum_counts": {
+    "Ground": 2594,
+    "Arboreal": 1036,
+    "Aerial": 597,
+    "Scansorial": 338,
+    "Marine": 115,
+    "NaN": 84
+  },
+  "iucn_counts": {
+    "Least Concern": 3143,
+    "Vulnerable": 527,
+    "Endangered": 522,
+    "Near Threatened": 359,
+    "Critically Endangered": 213
+  }
+}

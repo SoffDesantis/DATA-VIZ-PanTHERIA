@@ -1,0 +1,428 @@
+{
+  "config": {
+    "use_manual_fallback": false,
+    "include_extinct": false,
+    "excluded_families": [],
+    "threatened_codes": [
+      "CR",
+      "EN",
+      "VU"
+    ]
+  },
+  "steps": [
+    {
+      "id": "raw",
+      "label": "Righe COMBINE (trait_data_reported)",
+      "n": 6263
+    },
+    {
+      "id": "unique",
+      "label": "Specie uniche (binomiale)",
+      "n": 6234
+    },
+    {
+      "id": "mass",
+      "label": "Con massa adulta > 0",
+      "n": 6004
+    },
+    {
+      "id": "iucn",
+      "label": "Con valutazione IUCN utilizzabile",
+      "n": 4764
+    },
+    {
+      "id": "final",
+      "label": "Specie nell'analisi",
+      "n": 4764
+    }
+  ],
+  "excluded": {
+    "not_in_iucn": 500,
+    "other_status": 0,
+    "data_deficient": 659,
+    "extinct_or_ew": 81,
+    "families": 0
+  },
+  "target": {
+    "n": 4764,
+    "n_threatened": 1262,
+    "pct_threatened": 26.49,
+    "by_iucn_code": {
+      "LC": 3143,
+      "VU": 527,
+      "EN": 522,
+      "NT": 359,
+      "CR": 213
+    }
+  },
+  "complete_cases": {
+    "mass_longevity": 2439,
+    "gestation_litter": 2115,
+    "stratum_habitat": 4576,
+    "diet_activity": 4243,
+    "all_8_variables": 1665
+  },
+  "mass_class": {
+    "1-10 kg": {
+      "n": 686,
+      "n_threatened": 311
+    },
+    "10-100 kg": {
+      "n": 285,
+      "n_threatened": 130
+    },
+    "100 g-1 kg": {
+      "n": 1083,
+      "n_threatened": 313
+    },
+    "<100 g": {
+      "n": 2546,
+      "n_threatened": 432
+    },
+    ">100 kg": {
+      "n": 164,
+      "n_threatened": 76
+    }
+  },
+  "categorical": {
+    "foraging_stratum": {
+      "Aerial": {
+        "n": 597,
+        "n_threatened": 107
+      },
+      "Arboreal": {
+        "n": 1036,
+        "n_threatened": 412
+      },
+      "Ground": {
+        "n": 2594,
+        "n_threatened": 570
+      },
+      "Marine": {
+        "n": 115,
+        "n_threatened": 40
+      },
+      "Scansorial": {
+        "n": 338,
+        "n_threatened": 78
+      }
+    },
+    "habitat_breadth_bin": {
+      "1": {
+        "n": 2062,
+        "n_threatened": 721
+      },
+      "2": {
+        "n": 1367,
+        "n_threatened": 305
+      },
+      "3+": {
+        "n": 1230,
+        "n_threatened": 189
+      }
+    },
+    "trophic_level": {
+      "Carnivore": {
+        "n": 1402,
+        "n_threatened": 309
+      },
+      "Herbivore": {
+        "n": 1582,
+        "n_threatened": 542
+      },
+      "Omnivore": {
+        "n": 1732,
+        "n_threatened": 388
+      }
+    },
+    "activity_cycle": {
+      "Crepuscular / Cathemeral": {
+        "n": 1023,
+        "n_threatened": 228
+      },
+      "Diurnal": {
+        "n": 744,
+        "n_threatened": 296
+      },
+      "Nocturnal": {
+        "n": 2483,
+        "n_threatened": 551
+      }
+    }
+  },
+  "order_summary": {
+    "Afrosoricida": {
+      "n": 48,
+      "n_threatened": 16
+    },
+    "Carnivora": {
+      "n": 263,
+      "n_threatened": 79
+    },
+    "Cetartiodactyla": {
+      "n": 295,
+      "n_threatened": 120
+    },
+    "Chiroptera": {
+      "n": 968,
+      "n_threatened": 197
+    },
+    "Cingulata": {
+      "n": 15,
+      "n_threatened": 2
+    },
+    "Dasyuromorphia": {
+      "n": 64,
+      "n_threatened": 9
+    },
+    "Dermoptera": {
+      "n": 2,
+      "n_threatened": 0
+    },
+    "Didelphimorphia": {
+      "n": 82,
+      "n_threatened": 7
+    },
+    "Diprotodontia": {
+      "n": 124,
+      "n_threatened": 50
+    },
+    "Eulipotyphla": {
+      "n": 382,
+      "n_threatened": 75
+    },
+    "Hyracoidea": {
+      "n": 5,
+      "n_threatened": 0
+    },
+    "Lagomorpha": {
+      "n": 88,
+      "n_threatened": 24
+    },
+    "Macroscelidea": {
+      "n": 13,
+      "n_threatened": 2
+    },
+    "Microbiotheria": {
+      "n": 1,
+      "n_threatened": 0
+    },
+    "Monotremata": {
+      "n": 5,
+      "n_threatened": 3
+    },
+    "Notoryctemorphia": {
+      "n": 2,
+      "n_threatened": 0
+    },
+    "Paucituberculata": {
+      "n": 6,
+      "n_threatened": 2
+    },
+    "Peramelemorphia": {
+      "n": 17,
+      "n_threatened": 7
+    },
+    "Perissodactyla": {
+      "n": 16,
+      "n_threatened": 12
+    },
+    "Pholidota": {
+      "n": 8,
+      "n_threatened": 8
+    },
+    "Pilosa": {
+      "n": 10,
+      "n_threatened": 3
+    },
+    "Primates": {
+      "n": 464,
+      "n_threatened": 315
+    },
+    "Proboscidea": {
+      "n": 2,
+      "n_threatened": 2
+    },
+    "Rodentia": {
+      "n": 1861,
+      "n_threatened": 323
+    },
+    "Scandentia": {
+      "n": 18,
+      "n_threatened": 2
+    },
+    "Sirenia": {
+      "n": 4,
+      "n_threatened": 4
+    },
+    "Tubulidentata": {
+      "n": 1,
+      "n_threatened": 0
+    }
+  },
+  "data_deficient": {
+    "by_order": {
+      "Afrosoricida": {
+        "n_assessed": 52,
+        "n_dd": 4
+      },
+      "Carnivora": {
+        "n_assessed": 273,
+        "n_dd": 5
+      },
+      "Cetartiodactyla": {
+        "n_assessed": 327,
+        "n_dd": 23
+      },
+      "Chiroptera": {
+        "n_assessed": 1159,
+        "n_dd": 182
+      },
+      "Cingulata": {
+        "n_assessed": 18,
+        "n_dd": 3
+      },
+      "Dasyuromorphia": {
+        "n_assessed": 69,
+        "n_dd": 3
+      },
+      "Dermoptera": {
+        "n_assessed": 2,
+        "n_dd": 0
+      },
+      "Didelphimorphia": {
+        "n_assessed": 98,
+        "n_dd": 15
+      },
+      "Diprotodontia": {
+        "n_assessed": 131,
+        "n_dd": 0
+      },
+      "Eulipotyphla": {
+        "n_assessed": 464,
+        "n_dd": 74
+      },
+      "Hyracoidea": {
+        "n_assessed": 5,
+        "n_dd": 0
+      },
+      "Lagomorpha": {
+        "n_assessed": 95,
+        "n_dd": 6
+      },
+      "Macroscelidea": {
+        "n_assessed": 16,
+        "n_dd": 3
+      },
+      "Microbiotheria": {
+        "n_assessed": 1,
+        "n_dd": 0
+      },
+      "Monotremata": {
+        "n_assessed": 5,
+        "n_dd": 0
+      },
+      "Notoryctemorphia": {
+        "n_assessed": 2,
+        "n_dd": 0
+      },
+      "Paucituberculata": {
+        "n_assessed": 6,
+        "n_dd": 0
+      },
+      "Peramelemorphia": {
+        "n_assessed": 21,
+        "n_dd": 1
+      },
+      "Perissodactyla": {
+        "n_assessed": 16,
+        "n_dd": 0
+      },
+      "Pholidota": {
+        "n_assessed": 8,
+        "n_dd": 0
+      },
+      "Pilosa": {
+        "n_assessed": 10,
+        "n_dd": 0
+      },
+      "Primates": {
+        "n_assessed": 477,
+        "n_dd": 11
+      },
+      "Proboscidea": {
+        "n_assessed": 2,
+        "n_dd": 0
+      },
+      "Rodentia": {
+        "n_assessed": 2218,
+        "n_dd": 324
+      },
+      "Scandentia": {
+        "n_assessed": 23,
+        "n_dd": 5
+      },
+      "Sirenia": {
+        "n_assessed": 5,
+        "n_dd": 0
+      },
+      "Tubulidentata": {
+        "n_assessed": 1,
+        "n_dd": 0
+      }
+    },
+    "by_stratum": {
+      "Aerial": {
+        "n_assessed": 743,
+        "n_dd": 143
+      },
+      "Arboreal": {
+        "n_assessed": 1137,
+        "n_dd": 96
+      },
+      "Ground": {
+        "n_assessed": 2963,
+        "n_dd": 322
+      },
+      "Marine": {
+        "n_assessed": 125,
+        "n_dd": 8
+      },
+      "Scansorial": {
+        "n_assessed": 385,
+        "n_dd": 45
+      }
+    },
+    "by_activity": {
+      "Crepuscular / Cathemeral": {
+        "n_assessed": 1143,
+        "n_dd": 110
+      },
+      "Diurnal": {
+        "n_assessed": 798,
+        "n_dd": 52
+      },
+      "Nocturnal": {
+        "n_assessed": 2864,
+        "n_dd": 345
+      }
+    },
+    "by_trophic": {
+      "Carnivore": {
+        "n_assessed": 1672,
+        "n_dd": 255
+      },
+      "Herbivore": {
+        "n_assessed": 1795,
+        "n_dd": 181
+      },
+      "Omnivore": {
+        "n_assessed": 1964,
+        "n_dd": 206
+      }
+    }
+  },
+  "iucn_source": {
+    "IUCN": 4764
+  }
+}
