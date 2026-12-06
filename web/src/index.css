@@ -1,0 +1,278 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root,
+  #root > div[class*="bg-slate-950"],
+  .natgeo-atlas {
+    font-family: 'Libre Baskerville', 'Cormorant Garamond', Georgia, serif !important;
+    background-color: #13221b !important;
+    color: #f6efe0 !important;
+    background-image:
+      radial-gradient(rgba(232, 209, 156, 0.055) 1px, transparent 0),
+      radial-gradient(circle at 18% 8%, #1d3329 0%, #13221b 58%, #0b1510 100%) !important;
+    background-size: 22px 22px, 100% 100% !important;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TUTTI I TESTI IN FONT EDITORIALE / INCISO (nessun sans-serif o monospace) */
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-animali,
+  .natgeo-badge,
+  header button,
+  header a,
+  th,
+  label,
+  summary {
+    font-family: 'Cinzel', 'Libre Baskerville', Georgia, serif !important;
+    letter-spacing: 0.04em;
+  }
+
+  p,
+  span,
+  div,
+  li,
+  td,
+  button,
+  input,
+  select,
+  textarea,
+  svg text,
+  svg tspan {
+    font-family: 'Libre Baskerville', 'Cormorant Garamond', Georgia, serif !important;
+  }
+
+  .font-animali,
+  .font-animali * {
+    font-family: 'Cinzel', Georgia, serif !important;
+    letter-spacing: 0.05em;
+  }
+
+  .font-editorial,
+  .font-editorial * {
+    font-family: 'Cormorant Garamond', 'Libre Baskerville', Georgia, serif !important;
+  }
+}
+
+/* Navbar sticky verde botanico scuro */
+header[class*="bg-slate-950"],
+header {
+  background-color: rgba(13, 25, 20, 0.96) !important;
+  border-bottom: 2px solid #14120e !important;
+}
+
+/* Badge Giallo NatGeo bordato di inchiostro nero */
+.natgeo-badge {
+  background-color: #ffcc00 !important;
+  color: #14120e !important;
+  border: 2px solid #14120e !important;
+  box-shadow: 3px 3px 0px #080f0c !important;
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-weight: 800 !important;
+}
+
+/* ==========================================================================
+   TAVOLE DEI GRAFICI IN CARTA PERGAMENA INVECCHIATA CON BORDI ARRICCIATI
+   Applica automaticamente lo stile pergamena + angolo piegato a tutte le viste
+   ========================================================================== */
+.parchment-sheet,
+.parchment-plate,
+section > div > div[class*="bg-slate-900"] {
+  position: relative !important;
+  color: #16130e !important;
+  background:
+    radial-gradient(circle at 9% 11%, rgba(166, 134, 82, 0.16), transparent 38%),
+    radial-gradient(circle at 90% 88%, rgba(150, 118, 68, 0.18), transparent 44%),
+    radial-gradient(rgba(120, 95, 60, 0.085) 1px, transparent 0),
+    linear-gradient(145deg, #f8f1e1 0%, #efe2c6 55%, #e5d2ad 100%) !important;
+  background-size: 100% 100%, 100% 100%, 16px 16px, 100% 100% !important;
+  border-radius: 4px 0px 14px 6px / 9px 0px 5px 12px !important;
+  border: 1.5px solid #2b241a !important;
+  clip-path: polygon(
+    0% 0.5%,
+    calc(100% - 30px) 0%,
+    100% 30px,
+    99.7% 52%,
+    100% 100%,
+    52% 99.6%,
+    0% 100%
+  ) !important;
+  filter: drop-shadow(6px 9px 14px rgba(3, 8, 6, 0.58)) !important;
+}
+
+/* Angolo arricciato / piegato in alto a destra su tutte le tavole */
+.parchment-sheet::after,
+.parchment-plate::after,
+section > div > div[class*="bg-slate-900"]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(
+    225deg,
+    transparent 48%,
+    #c9b48c 50%,
+    #efe2c6 78%,
+    #dfcca5 100%
+  );
+  border-left: 1px solid rgba(43, 36, 26, 0.45);
+  border-bottom: 1px solid rgba(43, 36, 26, 0.45);
+  box-shadow: -3px 3px 6px rgba(20, 18, 14, 0.22);
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* ==========================================================================
+   POST-IT IN CARTA ANTICA CON ANGOLO ARRICCIATO IN BASSO A DESTRA
+   ========================================================================== */
+.antique-postit,
+.specimen-postit {
+  position: relative !important;
+  color: #16130e !important;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(173, 140, 86, 0.14), transparent 40%),
+    radial-gradient(rgba(120, 95, 60, 0.065) 1px, transparent 0),
+    linear-gradient(155deg, #fbf4e4 0%, #f2e4c7 62%, #e8d5b0 100%) !important;
+  background-size: 100% 100%, 14px 14px, 100% 100% !important;
+  border-radius: 3px 10px 0px 8px / 7px 4px 0px 10px !important;
+  border: 1.5px solid #241e16 !important;
+  clip-path: polygon(
+    0% 0.5%,
+    100% 0%,
+    99.6% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    0% 99.5%
+  ) !important;
+  filter: drop-shadow(4px 6px 10px rgba(3, 8, 6, 0.48)) !important;
+}
+
+.antique-postit::after,
+.specimen-postit::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(
+    45deg,
+    #dec99f 0%,
+    #efe1c3 48%,
+    #bfa87c 51%,
+    transparent 53%
+  );
+  border-top: 1px solid rgba(36, 30, 22, 0.4);
+  border-left: 1px solid rgba(36, 30, 22, 0.4);
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* ==========================================================================
+   SCHEDE INTERNE, LEGENDE E PULSANTI DENTRO I GRAFICI -> CARTA PERGAMENA CHIARA
+   ========================================================================== */
+section [class*="bg-slate-950"],
+section [class*="bg-slate-900"] [class*="bg-slate-900"] {
+  background-color: #fbf4e4 !important;
+  background-image: linear-gradient(160deg, #fcf6e8 0%, #f1e3c6 100%) !important;
+  color: #16130e !important;
+  border-color: #2b241a !important;
+}
+
+/* Pulsanti non attivi e select dentro le tavole */
+section button[class*="bg-slate-800"],
+section select,
+section input[type="text"],
+section input[type="number"] {
+  background-color: #f7eed9 !important;
+  color: #16130e !important;
+  border: 1.5px solid #2b241a !important;
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-weight: 700 !important;
+}
+
+section button[class*="bg-slate-800"]:hover,
+section button[class*="bg-slate-950"]:hover {
+  background-color: #ebd9b5 !important;
+}
+
+/* Pulsanti e filtri attivi dentro le tavole -> Giallo NatGeo bordato di nero */
+section button[class*="border-amber-400"],
+section button[class*="bg-sky-400"],
+section button[class*="bg-amber-400"],
+section button[class*="bg-slate-200"] {
+  background-color: #ffcc00 !important;
+  color: #14120e !important;
+  border: 2px solid #14120e !important;
+  box-shadow: 2px 2px 0px #14120e !important;
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-weight: 800 !important;
+}
+
+/* Bordi e divisori interni alle tavole -> filetto seppia */
+section [class*="border-slate-800"],
+section [class*="border-slate-700"] {
+  border-color: #c2b08e !important;
+}
+
+/* Testi dentro le tavole pergamena -> inchiostro scuro (preserva badge IUCN colorati) */
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *):not([style*="background"]).text-white,
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *):not([style*="background"]).text-slate-100,
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *):not([style*="background"]).text-slate-200 {
+  color: #16130e !important;
+}
+
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *):not([style*="background"]).text-slate-300,
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *):not([style*="background"]).text-slate-400 {
+  color: #3d3428 !important;
+}
+
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *):not([style*="background"]).text-slate-500 {
+  color: #5c503f !important;
+}
+
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *).text-amber-300,
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *).text-amber-200 {
+  color: #8a3b08 !important;
+}
+
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *).text-sky-300,
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *).text-sky-400 {
+  color: #155e38 !important;
+}
+
+section > div > div[class*="bg-slate-900"] :not(svg):not(svg *).text-red-400 {
+  color: #991b1b !important;
+}
+
+/* SVG dentro i grafici: sfondo pergamena chiaro, griglie seppia e testo inchiostro */
+section svg rect[fill="#0B1120" i],
+section svg rect[fill="#0F172A" i],
+section svg rect[fill="#020617" i],
+section svg rect[fill="#1E293B" i] {
+  fill: #f3e7ce !important;
+  stroke: #2b241a !important;
+}
+
+section svg line[stroke="#1E293B" i],
+section svg line[stroke="#334155" i],
+section svg line[stroke="#475569" i] {
+  stroke: #cbbba0 !important;
+}
+
+section svg text[fill="#F8FAFC" i],
+section svg text[fill="#E2E8F0" i],
+section svg text[fill="#CBD5E1" i] {
+  fill: #16130e !important;
+}
+
+section svg text[fill="#94A3B8" i],
+section svg text[fill="#64748B" i] {
+  fill: #3d3428 !important;
+}
