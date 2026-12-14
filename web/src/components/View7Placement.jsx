@@ -87,7 +87,7 @@ const View7Placement = memo(function View7Placement({
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const chartWrapRef = useRef(null);
 
-  // Calcolo condiviso 100% convergente
+  // Same risk calculation as the simulator (Chapter 07)
   const customEvaluation = useMemo(() => {
     const animal = userAnimal || {};
     let prob = 0.5;
@@ -108,7 +108,7 @@ const View7Placement = memo(function View7Placement({
 
     return {
       animal,
-      name: animal.name || 'La mia creatura',
+      name: animal.name || 'My creature',
       massG: animal.body_mass_g || 25000,
       probRisk: prob,
       pctText: (prob * 100).toFixed(1),
@@ -142,8 +142,8 @@ const View7Placement = memo(function View7Placement({
       isUserAnimal: true,
       commonName: `★ ${customEvaluation.name}`,
       displayName: `★ ${customEvaluation.name}`,
-      binomial: 'Specie generata nel Simulatore',
-      order: 'Archetipo Personale',
+      binomial: 'Species built in the simulator',
+      order: 'Your creation',
       massG: customEvaluation.massG,
       iucnCategory: customEvaluation.estCategory,
       probRisk: customEvaluation.probRisk,
@@ -217,9 +217,9 @@ const View7Placement = memo(function View7Placement({
     setTooltipPos({ x, y });
   };
 
-  const strMap = { Ground: 'Suolo', Arboreal: 'Alberi', Scansorial: 'Misto', Marine: 'Mare', Aerial: 'Aria' };
-  const trophicMap = { Herbivore: 'Erbivoro', Omnivore: 'Onnivoro', Carnivore: 'Carnivoro' };
-  const actMap = { Diurnal: 'Diurno', 'Crepuscular / Cathemeral': 'Crepuscolare', Nocturnal: 'Notturno' };
+  const strMap = { Ground: 'Ground', Arboreal: 'Trees', Scansorial: 'Ground and trees', Marine: 'Sea', Aerial: 'Air' };
+  const trophicMap = { Herbivore: 'Herbivore', Omnivore: 'Omnivore', Carnivore: 'Carnivore' };
+  const actMap = { Diurnal: 'Day', 'Crepuscular / Cathemeral': 'Dawn, dusk or mixed', Nocturnal: 'Night' };
 
   const compareData = useMemo(() => {
     if (!selectedCompareSp) return null;
@@ -247,12 +247,12 @@ const View7Placement = memo(function View7Placement({
   return (
     <ViewFrame
       id="vista7"
-      stepLabel="Vista 07 · Collocazione Finale & Confronto"
-      title="Dove cade la tua creatura?"
-      question="Dove si posiziona il tuo animale generato nel mosaico globale dell'estinzione e come si confronta con le altre specie?"
-      howToRead="Waffle chart identico alla Vista 01 (n = 4.764 specie reali + 1 cella speciale): la stella pulsante in Giallo NatGeo (#FFCC00) rappresenta la tua creatura. Clicca su un quadratino del grafico o usa il menu per aprire il modulo di confronto."
-      whatYouNotice={`La creatura "${customEvaluation.name}" (${formatMass(customEvaluation.massG)}) registra un rischio stimato del ${customEvaluation.pctText}%, collocandosi nel blocco delle specie ${customEvaluation.estCategory} (${customEvaluation.estMeta?.short || ''}).`}
-      tryIt="Clicca su qualsiasi quadratino nel Waffle chart per selezionare la specie e aprire le schede tecniche comparative."
+      stepLabel="Chapter 08 · Where would it land?"
+      title="Your animal among 4,764 real ones"
+      question="Where does your animal sit among real mammals, and which real species does it look like?"
+      howToRead="This is the same chart as Chapter 01, with one extra square: the pulsing yellow star is your animal, placed in the IUCN block that matches its estimated risk. Below, a table compares it trait by trait with any real species you choose."
+      whatYouNotice={`"${customEvaluation.name}" (${formatMass(customEvaluation.massG)}) has an estimated risk of ${customEvaluation.pctText}%, so it lands in the ${customEvaluation.estCategory} (${customEvaluation.estMeta?.short || ''}) block. Compare it with a real species from the same block: you will often find the same mix of slow breeding and a narrow niche.`}
+      tryIt="Go back to Chapter 07, change your animal, and come back to see the star move. Click any square (or use the menu) to compare your animal with that real species."
     >
       <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-5">
         
@@ -267,17 +267,17 @@ const View7Placement = memo(function View7Placement({
             </div>
             <div>
               <div className="font-animali text-xs font-extrabold uppercase tracking-wider text-[#0d1914]">
-                Creatura Generata: <strong className="text-[#14120e] font-black">{customEvaluation.name}</strong>
+                Your animal: <strong className="text-[#14120e] font-black">{customEvaluation.name}</strong>
               </div>
               <div className="text-lg font-extrabold text-[#14120e]">
-                Massa: {formatMass(customEvaluation.massG)} · Rischio Stimato:{' '}
-                <span className="text-[#b91c1c] font-mono font-black">{customEvaluation.pctText}%</span>
+                Mass: {formatMass(customEvaluation.massG)} · Estimated risk:{' '}
+                <span className="text-[#992B25] font-mono font-black">{customEvaluation.pctText}%</span>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-[#231f1a] font-bold">Stato stimato:</span>
+            <span className="text-xs text-[#231f1a] font-bold">Estimated status:</span>
             <span
               className="px-3 py-1 rounded text-xs font-extrabold text-white shadow-sm border border-[#14120e]"
               style={{ backgroundColor: customEvaluation.estMeta?.color || '#ffcc00' }}
@@ -287,16 +287,16 @@ const View7Placement = memo(function View7Placement({
           </div>
         </div>
 
-        {/* INTESTAZIONE SINTETICA & FILTRO */}
+        {/* Headline number + filter */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div className="flex items-baseline gap-3.5">
             <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               {threatenedSummary.pct.toFixed(1)}%
             </span>
             <div className="text-xs sm:text-sm text-slate-300">
-              <strong className="text-white">Specie in pericolo (EN + CR)</strong> ·{' '}
-              {threatenedSummary.k.toLocaleString('it-IT')} su{' '}
-              {threatenedSummary.n.toLocaleString('it-IT')} valutate (IC 95%:{' '}
+              <strong className="text-white">Endangered species (EN + CR)</strong> ·{' '}
+              {threatenedSummary.k.toLocaleString('en-US')} of{' '}
+              {threatenedSummary.n.toLocaleString('en-US')} assessed (95% CI:{' '}
               {threatenedSummary.low.toFixed(1)}%–{threatenedSummary.high.toFixed(1)}%)
             </div>
           </div>
@@ -307,7 +307,7 @@ const View7Placement = memo(function View7Placement({
               onClick={() => onToggleIucn(brush.iucnCategory)}
               className="px-3 py-1 rounded bg-[#ffcc00] text-slate-950 font-bold text-xs cursor-pointer"
             >
-              Filtro attivo: {brush.iucnCategory} ×
+              Active filter: {brush.iucnCategory} ×
             </button>
           )}
         </div>
@@ -336,7 +336,7 @@ const View7Placement = memo(function View7Placement({
                   <span>{st.meta.label}</span>
                 </div>
                 <div className="mt-1 text-[11px] text-slate-400 font-mono">
-                  {st.pct.toFixed(1)}% (IC: {st.low.toFixed(1)}–{st.high.toFixed(1)}%, n={st.count.toLocaleString('it-IT')})
+                  {st.pct.toFixed(1)}% (CI: {st.low.toFixed(1)}–{st.high.toFixed(1)}%, n={st.count.toLocaleString('en-US')})
                 </div>
               </button>
             );
@@ -351,17 +351,17 @@ const View7Placement = memo(function View7Placement({
           className="relative w-full"
         >
           <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span>↑ Massa corporea minore (inizio blocco)</span>
+            <span>↑ Smaller body mass (start of each block)</span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#ffcc00] inline-block shadow-[0_0_8px_#ffcc00]" />
-              <strong className="text-[#ffcc00]">★ = {customEvaluation.name}</strong> · 1 quadratino = 1 specie (Clicca per confrontare) ↓
+              <strong className="text-[#ffcc00]">★ = {customEvaluation.name}</strong> · 1 square = 1 species (click to compare) ↓
             </span>
           </div>
 
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}
             role="img"
-            aria-label="Waffle chart di sintesi finale"
+            aria-label="Final waffle chart with your animal"
             className="w-full h-auto block select-none"
           >
             {orderedSpecies.map((sp, i) => {
@@ -460,7 +460,7 @@ const View7Placement = memo(function View7Placement({
             })}
           </svg>
 
-          {/* FIX TOTALE TOOLTIP: TUTTE LE SCRITTE CON COLORE ED EVIDENZIAZIONE VISIBILE */}
+          {/* Tooltip */}
           {hoveredSp && (
             <div
               style={{
@@ -478,10 +478,10 @@ const View7Placement = memo(function View7Placement({
               </div>
               <div className="pt-1.5 border-t border-[#2a3831] flex items-center justify-between gap-2 text-[11px]">
                 <span className="text-[#dfd6c3]">
-                  Ordine: <strong className="text-white font-extrabold">{getPropVal(hoveredSp, 'order', 'Order', 'ord') || 'N/D'}</strong>
+                  Order: <strong className="text-white font-extrabold">{getPropVal(hoveredSp, 'order', 'Order', 'ord') || 'n/a'}</strong>
                 </span>
                 <span className="text-[#dfd6c3]">
-                  Massa: <strong className="text-[#ffcc00] font-extrabold">{formatMass(getPropVal(hoveredSp, 'massG', 'body_mass_g', 'bodyMassG'))}</strong>
+                  Mass: <strong className="text-[#ffcc00] font-extrabold">{formatMass(getPropVal(hoveredSp, 'massG', 'body_mass_g', 'bodyMassG'))}</strong>
                 </span>
               </div>
               <div className="flex items-center justify-between pt-1 text-[11px]">
@@ -502,7 +502,7 @@ const View7Placement = memo(function View7Placement({
                 </div>
                 {hoveredSp.isUserAnimal && (
                   <span className="font-mono text-[#ffcc00] font-black">
-                    Rischio: {(hoveredSp.probRisk * 100).toFixed(1)}%
+                    Risk: {(hoveredSp.probRisk * 100).toFixed(1)}%
                   </span>
                 )}
               </div>
@@ -510,15 +510,15 @@ const View7Placement = memo(function View7Placement({
           )}
         </div>
 
-        {/* MODULO DI CONFRONTO DIRETTO */}
+        {/* Comparison panel */}
         <div className="pt-5 border-t border-slate-800 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0d1914] p-3.5 rounded-xl border border-[#2a3831]">
             <div>
               <div className="font-animali text-sm font-extrabold text-[#ffcc00] uppercase tracking-wider flex items-center gap-2">
-                <span>Modulo di Confronto Diretto Tra Specie</span>
+                <span>Compare with a real species</span>
               </div>
               <div className="text-xs text-[#dfd6c3]">
-                Seleziona qualsiasi mammifero reale dal Waffle chart o dal menu per confrontarlo con la tua creatura.
+                Pick any real mammal from the chart or from the menu to compare it with your animal.
               </div>
             </div>
 
@@ -531,7 +531,7 @@ const View7Placement = memo(function View7Placement({
                 }}
                 className="w-full sm:w-80 bg-[#fbf4e4] border-2 border-[#14120e] text-[#14120e] text-xs rounded-lg px-3 py-2 font-bold cursor-pointer focus:ring-2 focus:ring-[#ffcc00]"
               >
-                <option value="">-- Scegli una specie reale per il confronto --</option>
+                <option value="">-- Choose a real species --</option>
                 {species.map((sp) => (
                   <option key={sp.id} value={sp.id}>
                     {sp.commonName || sp.displayName} ({sp.binomial}) — [{sp.iucnCategory || sp.iucn}]
@@ -546,14 +546,14 @@ const View7Placement = memo(function View7Placement({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="font-animali text-xs font-bold uppercase tracking-wider text-[#ffcc00]">
-                  Scheda di Laboratorio Comparativa
+                  Side-by-side comparison
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedCompareSp(null)}
                   className="text-xs text-slate-400 hover:text-white cursor-pointer underline"
                 >
-                  Chiudi confronto ×
+                  Close ×
                 </button>
               </div>
 
@@ -572,10 +572,10 @@ const View7Placement = memo(function View7Placement({
                     </span>
                   </div>
                   <div className="text-2xl font-mono font-black text-[#14120e]">
-                    Rischio Stimato: <span className="text-[#b91c1c]">{customEvaluation.pctText}%</span>
+                    Estimated risk: <span className="text-[#992B25]">{customEvaluation.pctText}%</span>
                   </div>
                   <div className="text-xs text-[#231f1a]">
-                    Massa: <strong>{formatMass(customEvaluation.massG)}</strong> · Archetipo Generato
+                    Mass: <strong>{formatMass(customEvaluation.massG)}</strong> · Your creation
                   </div>
                 </div>
 
@@ -598,8 +598,8 @@ const View7Placement = memo(function View7Placement({
                     {selectedCompareSp.binomial}
                   </div>
                   <div className="text-xs text-[#231f1a]">
-                    Massa: <strong>{formatMass(compareData.massG)}</strong> · Ordine:{' '}
-                    <strong>{getPropVal(selectedCompareSp, 'order', 'Order') || 'N/D'}</strong>
+                    Mass: <strong>{formatMass(compareData.massG)}</strong> · Order:{' '}
+                    <strong>{getPropVal(selectedCompareSp, 'order', 'Order') || 'n/a'}</strong>
                   </div>
                 </div>
               </div>
@@ -609,7 +609,7 @@ const View7Placement = memo(function View7Placement({
                 <table className="w-full text-xs text-left border-collapse min-w-[620px]">
                   <thead>
                     <tr className="border-b border-slate-800 text-slate-400 font-animali uppercase text-[11px]">
-                      <th className="py-2.5 px-3 font-extrabold w-1/3 text-[#ffcc00]">Tratto / Variabile</th>
+                      <th className="py-2.5 px-3 font-extrabold w-1/3 text-[#ffcc00]">Trait</th>
                       <th className="py-2.5 px-3 font-bold w-1/3 text-white">★ {customEvaluation.name}</th>
                       <th className="py-2.5 px-3 font-bold w-1/3 text-white">
                         {selectedCompareSp.commonName || selectedCompareSp.displayName}
@@ -618,89 +618,89 @@ const View7Placement = memo(function View7Placement({
                   </thead>
                   <tbody className="divide-y divide-slate-800/60 font-mono text-slate-200">
                     <tr>
-                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Massa Corporea Adulta</td>
+                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Adult body mass</td>
                       <td className="py-3 px-3 font-bold text-[#ffcc00]">
                         {formatMass(customEvaluation.massG)}
                       </td>
                       <td className="py-3 px-3 font-bold text-slate-100">
-                        {compareData.massG != null ? formatMass(compareData.massG) : 'N/D'}
+                        {compareData.massG != null ? formatMass(compareData.massG) : 'n/a'}
                         {compareData.massG != null && compareData.massG > 0 && (
                           <span className="block text-[10px] text-slate-400 font-sans italic mt-0.5">
                             {customEvaluation.massG >= compareData.massG
-                              ? `(${Math.round(customEvaluation.massG / compareData.massG).toLocaleString('it-IT')}× più pesante)`
-                              : `(${Math.round(compareData.massG / customEvaluation.massG).toLocaleString('it-IT')}× più leggero)`}
+                              ? `(${Math.round(customEvaluation.massG / compareData.massG).toLocaleString('en-US')}× heavier)`
+                              : `(${Math.round(compareData.massG / customEvaluation.massG).toLocaleString('en-US')}× lighter)`}
                           </span>
                         )}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Longevità Massima</td>
+                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Maximum lifespan</td>
                       <td className="py-3 px-3 font-bold text-white">
-                        {Number(customEvaluation.animal.longevity_years || 20).toFixed(1)} anni
+                        {Number(customEvaluation.animal.longevity_years || 20).toFixed(1)} years
                       </td>
                       <td className="py-3 px-3 font-bold text-slate-100">
-                        {compareData.longevityY != null ? `${compareData.longevityY.toFixed(1)} anni` : 'N/D'}
+                        {compareData.longevityY != null ? `${compareData.longevityY.toFixed(1)} years` : 'n/a'}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Durata Gestazione</td>
+                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Pregnancy length</td>
                       <td className="py-3 px-3 font-bold text-white">
-                        {Math.round(Number(customEvaluation.animal.gestation_days || 180))} giorni
+                        {Math.round(Number(customEvaluation.animal.gestation_days || 180))} days
                       </td>
                       <td className="py-3 px-3 font-bold text-slate-100">
-                        {compareData.gestationD != null ? `${Math.round(compareData.gestationD)} giorni` : 'N/D'}
+                        {compareData.gestationD != null ? `${Math.round(compareData.gestationD)} days` : 'n/a'}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Cuccioli per Parto</td>
+                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Babies per birth</td>
                       <td className="py-3 px-3 font-bold text-white">
-                        {customEvaluation.animal.litter_size || 2.0} prole
+                        {customEvaluation.animal.litter_size || 2.0}
                       </td>
                       <td className="py-3 px-3 font-bold text-slate-100">
-                        {compareData.litterN != null ? `${compareData.litterN} prole` : 'N/D'}
+                        {compareData.litterN != null ? `${compareData.litterN}` : 'n/a'}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Strato Foraggiamento</td>
+                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Where it feeds</td>
                       <td className="py-3 px-3 font-bold text-white">
-                        {strMap[customEvaluation.animal.foraging_stratum] || customEvaluation.animal.foraging_stratum || 'Suolo'}
+                        {strMap[customEvaluation.animal.foraging_stratum] || customEvaluation.animal.foraging_stratum || 'Ground'}
                       </td>
                       <td className="py-3 px-3 font-bold text-slate-100">
-                        {compareData.foragingStratum ? (strMap[compareData.foragingStratum] || compareData.foragingStratum) : 'N/D'}
+                        {compareData.foragingStratum ? (strMap[compareData.foragingStratum] || compareData.foragingStratum) : 'n/a'}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Ampiezza Habitat</td>
+                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Number of habitats</td>
                       <td className="py-3 px-3 font-bold text-white">
-                        {customEvaluation.animal.habitat_bin || '2'} habitat
+                        {customEvaluation.animal.habitat_bin || '2'} habitat(s)
                       </td>
                       <td className="py-3 px-3 font-bold text-slate-100">
-                        {compareData.habitatBin ? `${compareData.habitatBin} habitat` : 'N/D'}
+                        {compareData.habitatBin ? `${compareData.habitatBin} habitat(s)` : 'n/a'}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Dieta (Livello Trofico)</td>
+                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Diet</td>
                       <td className="py-3 px-3 font-bold text-white">
-                        {trophicMap[customEvaluation.animal.trophic_level] || customEvaluation.animal.trophic_level || 'Onnivoro'}
+                        {trophicMap[customEvaluation.animal.trophic_level] || customEvaluation.animal.trophic_level || 'Omnivore'}
                       </td>
                       <td className="py-3 px-3 font-bold text-slate-100">
-                        {compareData.trophicLevel ? (trophicMap[compareData.trophicLevel] || compareData.trophicLevel) : 'N/D'}
+                        {compareData.trophicLevel ? (trophicMap[compareData.trophicLevel] || compareData.trophicLevel) : 'n/a'}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Ciclo di Attività</td>
+                      <td className="py-3 px-3 font-sans font-bold text-slate-300">Activity time</td>
                       <td className="py-3 px-3 font-bold text-white">
-                        {actMap[customEvaluation.animal.activity_cycle] || customEvaluation.animal.activity_cycle || 'Diurno'}
+                        {actMap[customEvaluation.animal.activity_cycle] || customEvaluation.animal.activity_cycle || 'Day'}
                       </td>
                       <td className="py-3 px-3 font-bold text-slate-100">
-                        {compareData.activityCycle ? (actMap[compareData.activityCycle] || compareData.activityCycle) : 'N/D'}
+                        {compareData.activityCycle ? (actMap[compareData.activityCycle] || compareData.activityCycle) : 'n/a'}
                       </td>
                     </tr>
                   </tbody>
@@ -709,8 +709,8 @@ const View7Placement = memo(function View7Placement({
             </div>
           ) : (
             <div className="p-5 rounded-xl bg-slate-950/70 border border-slate-800 text-center text-xs text-slate-400 py-8 space-y-1">
-              <div className="text-base font-bold text-white">Nessuna specie ancora selezionata per il confronto</div>
-              <div>Fai clic su un qualsiasi quadratino nel Waffle Chart in alto oppure usa il menu a tendina per visualizzare il confronto affiancato.</div>
+              <div className="text-base font-bold text-white">No species selected yet</div>
+              <div>Click any square in the chart above, or use the menu, to see the side-by-side comparison.</div>
             </div>
           )}
         </div>

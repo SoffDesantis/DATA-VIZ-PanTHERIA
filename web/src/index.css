@@ -248,7 +248,7 @@ section > div > div[class*="bg-slate-900"] :not(svg):not(svg *).text-sky-400 {
 }
 
 section > div > div[class*="bg-slate-900"] :not(svg):not(svg *).text-red-400 {
-  color: #991b1b !important;
+  color: #992B25 !important;
 }
 
 /* SVG dentro i grafici: sfondo pergamena chiaro, griglie seppia e testo inchiostro */
@@ -275,4 +275,19 @@ section svg text[fill="#CBD5E1" i] {
 section svg text[fill="#94A3B8" i],
 section svg text[fill="#64748B" i] {
   fill: #3d3428 !important;
+}
+/* Big "Click to discover the insight" button, same yellow badge style as the rest of the atlas */
+.insight-button {
+  background-color: #ffcc00;
+  color: #14120e;
+  border: 2.5px solid #14120e;
+  box-shadow: 5px 5px 0px #080f0c;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.insight-button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 7px 7px 0px #080f0c;
+}
+.insight-button[aria-expanded="true"] {
+  background-color: #efe2c6;
 }

@@ -9,11 +9,11 @@ import {
 } from '../utils/biology';
 
 const STRATA = [
-  { id: 'Ground', shortLabel: 'Terrestre', label: 'Terrestre (Suolo)' },
-  { id: 'Arboreal', shortLabel: 'Arboreo', label: 'Arboreo' },
-  { id: 'Aerial', shortLabel: 'Aereo', label: 'Aereo (Pipistrelli)' },
-  { id: 'Scansorial', shortLabel: 'Scansoriale', label: 'Scansoriale' },
-  { id: 'Marine', shortLabel: 'Marino', label: 'Marino' },
+  { id: 'Ground', shortLabel: 'Ground', label: 'Ground' },
+  { id: 'Arboreal', shortLabel: 'Trees', label: 'Trees (arboreal)' },
+  { id: 'Aerial', shortLabel: 'Air', label: 'Air (bats)' },
+  { id: 'Scansorial', shortLabel: 'Mixed', label: 'Ground and trees (scansorial)' },
+  { id: 'Marine', shortLabel: 'Sea', label: 'Sea (marine)' },
 ];
 
 const HABITAT_BINS = ['1', '2', '3+'];
@@ -75,9 +75,9 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
         const brushedCount = rows.filter((s) => matchesBrush(s, brush)).length;
 
         const stdShares = computeStandardizedCategoryShares(rows, globalWeights);
+        // Same definition as the raw share: endangered = EN + CR
         const stdThreatenedPct =
-          ((stdShares['Vulnerable'] || 0) +
-            (stdShares['Endangered'] || 0) +
+          ((stdShares['Endangered'] || 0) +
             (stdShares['Critically Endangered'] || 0)) *
           100;
 
@@ -152,12 +152,14 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
   return (
     <ViewFrame
       id="vista4"
-      stepLabel="Vista 04 · Ecologia A"
-      title="Dove vivi"
-      question="Lo strato in cui un mammifero vive e il numero di habitat che sfrutta influenzano il rischio?"
-      howToRead="Ogni cella (Strato × N° Habitat) è divisa internamente nelle categorie IUCN (LC, NT, VU, EN, CR) con i rispettivi colori: la larghezza mostra la numerosità dello strato e l'altezza quella dei livelli di habitat."
-      whatYouNotice={`Gli specialisti di un solo habitat (1) sono minacciati al ${specialistStats.pct.toFixed(1)}% (IC 95%: ${specialistStats.low.toFixed(1)}%–${specialistStats.high.toFixed(1)}%, n=${specialistStats.n}), contro il ${generalistStats.pct.toFixed(1)}% (n=${generalistStats.n}) dei generalisti (3+ habitat).`}
-      tryIt="Passa il mouse su un riquadro per leggere la % di minacciate e non minacciate per quella combinazione, oppure cliccalo per ispezionarne le specie reali."
+      stepLabel="Chapter 04 · Lifestyle: where"
+      title="Where you live, and how many places"
+      question="Does it matter if a mammal lives on the ground, in trees, in the air or at sea, and in how many habitats it can survive?"
+      howToRead="Columns are the places where animals find food; rows are the number of habitats they use (1 = specialist, 3+ = generalist). The width of a column and the height of a box show how many species it holds. Inside each box, the colours show the IUCN mix: the more dark orange and dark red, the higher the risk."
+      whatYouNotice={`Specialists are almost three times more at risk than generalists: ${specialistStats.pct.toFixed(1)}% of species that live in only one habitat are endangered (95% CI ${specialistStats.low.toFixed(1)}%–${specialistStats.high.toFixed(1)}%, n = ${specialistStats.n}), against ${generalistStats.pct.toFixed(1)}% of species that use 3 or more habitats (n = ${generalistStats.n}). Tree-dwellers are the most exposed group, bats in the air the least. The pattern holds when you switch to the same-size view.`}
+      takeaway="An animal that depends on one forest has nowhere to go when that forest is cut. Flexibility works like insurance."
+
+      tryIt="Hover on a box to read its numbers; click it to list the real species inside. Then press 'Same body size' to remove the effect of size and check if the pattern survives."
     >
       <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -169,7 +171,7 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
                 !sizeControlled ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'
               }`}
             >
-              % Grezza osservata
+              Observed %
             </button>
             <button
               type="button"
@@ -178,7 +180,7 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
                 sizeControlled ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'
               }`}
             >
-              % A parità di taglia (standardizzata)
+              Same body size (standardised %)
             </button>
           </div>
 
@@ -198,8 +200,8 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
         <div className="w-full overflow-x-auto">
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto min-w-[700px] select-none">
             {[
-              { label: '3+ habitat', y: PAD.top + plotH * 0.14 },
-              { label: '2 habitat', y: PAD.top + plotH * 0.48 },
+              { label: '3+ habitats', y: PAD.top + plotH * 0.14 },
+              { label: '2 habitats', y: PAD.top + plotH * 0.48 },
               { label: '1 habitat', y: PAD.top + plotH * 0.82 },
             ].map((rowTag) => (
               <text
@@ -309,8 +311,8 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
               fill="#94A3B8"
               fontSize="10"
             >
-              Nota: lo strato Aereo è composto quasi esclusivamente da pipistrelli (Chiroptera) • Totale n ={' '}
-              {totalValid.toLocaleString('it-IT')}
+              Note: the Air column is made almost only of bats (Chiroptera) • Total n ={' '}
+              {totalValid.toLocaleString('en-US')}
             </text>
           </svg>
         </div>
@@ -320,14 +322,14 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
                 <strong className="text-white">
-                  {inspectedCell.stratumLabel} • {inspectedCell.habitatBin} habitat
+                  {inspectedCell.stratumLabel} • {inspectedCell.habitatBin} habitat(s)
                 </strong>{' '}
-                (n={inspectedCell.n}): Minacciate{' '}
-                <strong className="text-amber-300">
+                (n={inspectedCell.n}): Endangered{' '}
+                <strong className="text-red-400">
                   {(sizeControlled ? inspectedCell.stdPct : inspectedCell.rawPct).toFixed(1)}%
                 </strong>
-                {!sizeControlled && ` (${inspectedCell.k})`} • Non minacciate{' '}
-                <strong className="text-emerald-300">
+                {!sizeControlled && ` (${inspectedCell.k})`} • Not endangered{' '}
+                <strong className="text-slate-200">
                   {(
                     100 - (sizeControlled ? inspectedCell.stdPct : inspectedCell.rawPct)
                   ).toFixed(1)}
@@ -344,7 +346,7 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
             </div>
           ) : (
             <span className="text-slate-400">
-              Passa il mouse su un riquadro per leggere % minacciate, non minacciate e ripartizione IUCN; clicca per aprire le specie reali.
+              Hover on a box to read the share of endangered species and the IUCN mix; click it to see the real species.
             </span>
           )}
         </div>
@@ -353,7 +355,7 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
           <div className="p-4 rounded-lg bg-slate-950 border border-slate-700 space-y-3">
             <div className="flex items-center justify-between">
               <div className="text-xs font-bold text-white">
-                Specie in {activeDetails.stratumLabel} ({activeDetails.habitatBin} habitat) — n ={' '}
+                Species in {activeDetails.stratumLabel} ({activeDetails.habitatBin} habitat(s)) — n ={' '}
                 {activeDetails.n}
               </div>
               <button
@@ -361,7 +363,7 @@ const View4EcologyMosaic = memo(function View4EcologyMosaic({ species, brush }) 
                 onClick={() => setSelectedCell(null)}
                 className="text-xs text-slate-400 hover:text-white cursor-pointer"
               >
-                Chiudi ✕
+                Close ✕
               </button>
             </div>
             <div className="max-h-48 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">

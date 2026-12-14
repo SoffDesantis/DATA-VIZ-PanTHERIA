@@ -10,8 +10,8 @@ import {
 const BIO_COLUMNS = [
   {
     id: 'mass',
-    label: 'Massa corporea',
-    unit: 'scala log₁₀',
+    label: 'Body mass',
+    unit: 'log₁₀ scale',
     min: Math.log10(2),
     max: Math.log10(150_000_000),
     getVal: (s) => s.logMass,
@@ -26,44 +26,44 @@ const BIO_COLUMNS = [
   },
   {
     id: 'longevity',
-    label: 'Longevità max',
-    unit: 'anni (log₁₀)',
+    label: 'Max lifespan',
+    unit: 'years (log₁₀)',
     min: Math.log10(0.8),
     max: Math.log10(130),
     getVal: (s) => s.logLongevity,
-    formatVal: (s) => (s.longevityY != null ? `${s.longevityY.toFixed(1)} a` : 'N/D'),
-    formatFromLog: (lv) => `${Math.pow(10, lv).toFixed(1)} a`,
+    formatVal: (s) => (s.longevityY != null ? `${s.longevityY.toFixed(1)} y` : 'n/a'),
+    formatFromLog: (lv) => `${Math.pow(10, lv).toFixed(1)} y`,
     ticks: [
-      { v: 0, label: '1 a' },
-      { v: Math.log10(5), label: '5 a' },
-      { v: Math.log10(20), label: '20 a' },
-      { v: Math.log10(80), label: '80 a' },
+      { v: 0, label: '1 y' },
+      { v: Math.log10(5), label: '5 y' },
+      { v: Math.log10(20), label: '20 y' },
+      { v: Math.log10(80), label: '80 y' },
     ],
   },
   {
     id: 'gestation',
-    label: 'Durata gestazione',
-    unit: 'giorni (log₁₀)',
+    label: 'Pregnancy',
+    unit: 'days (log₁₀)',
     min: Math.log10(12),
     max: Math.log10(660),
     getVal: (s) => s.logGestation,
-    formatVal: (s) => (s.gestationD != null ? `${Math.round(s.gestationD)} gg` : 'N/D'),
-    formatFromLog: (lv) => `${Math.round(Math.pow(10, lv))} gg`,
+    formatVal: (s) => (s.gestationD != null ? `${Math.round(s.gestationD)} d` : 'n/a'),
+    formatFromLog: (lv) => `${Math.round(Math.pow(10, lv))} d`,
     ticks: [
-      { v: Math.log10(20), label: '20 gg' },
-      { v: Math.log10(60), label: '60 gg' },
-      { v: Math.log10(180), label: '180 gg' },
-      { v: Math.log10(500), label: '500 gg' },
+      { v: Math.log10(20), label: '20 d' },
+      { v: Math.log10(60), label: '60 d' },
+      { v: Math.log10(180), label: '180 d' },
+      { v: Math.log10(500), label: '500 d' },
     ],
   },
   {
     id: 'litter',
-    label: 'Cuccioli / parto',
-    unit: 'n° (log₁₀)',
+    label: 'Babies / birth',
+    unit: 'count (log₁₀)',
     min: Math.log10(0.9),
     max: Math.log10(16),
     getVal: (s) => s.logLitter,
-    formatVal: (s) => (s.litterN != null ? `${s.litterN.toFixed(1)}` : 'N/D'),
+    formatVal: (s) => (s.litterN != null ? `${s.litterN.toFixed(1)}` : 'n/a'),
     formatFromLog: (lv) => `${Math.pow(10, lv).toFixed(1)}`,
     ticks: [
       { v: 0, label: '1' },
@@ -77,48 +77,48 @@ const BIO_COLUMNS = [
 const ECO_CAT_AXES = [
   {
     id: 'stratum',
-    label: 'Strato foraggiamento',
-    sub: 'dove vive',
+    label: 'Where it feeds',
+    sub: 'foraging stratum',
     getVal: (s) => s.foragingStratum,
     categories: [
-      { key: 'Arboreal', label: 'Arboreo' },
-      { key: 'Marine', label: 'Marino' },
-      { key: 'Scansorial', label: 'Scansoriale' },
-      { key: 'Ground', label: 'Terrestre' },
-      { key: 'Aerial', label: 'Aereo' },
+      { key: 'Arboreal', label: 'Trees' },
+      { key: 'Marine', label: 'Sea' },
+      { key: 'Scansorial', label: 'Mixed' },
+      { key: 'Ground', label: 'Ground' },
+      { key: 'Aerial', label: 'Air' },
     ],
   },
   {
     id: 'habitat',
-    label: 'Numero di habitat',
-    sub: 'ampiezza nicchia',
+    label: 'Habitats',
+    sub: 'niche breadth',
     getVal: (s) => s.habitatBin,
     categories: [
       { key: '1', label: '1 habitat' },
-      { key: '2', label: '2 habitat' },
-      { key: '3+', label: '3+ habitat' },
+      { key: '2', label: '2 habitats' },
+      { key: '3+', label: '3+ habitats' },
     ],
   },
   {
     id: 'diet',
-    label: 'Livello trofico',
-    sub: 'dieta',
+    label: 'Diet',
+    sub: 'trophic level',
     getVal: (s) => s.trophicLevel,
     categories: [
-      { key: 'Herbivore', label: 'Erbivoro' },
-      { key: 'Omnivore', label: 'Onnivoro' },
-      { key: 'Carnivore', label: 'Carnivoro' },
+      { key: 'Herbivore', label: 'Herbivore' },
+      { key: 'Omnivore', label: 'Omnivore' },
+      { key: 'Carnivore', label: 'Carnivore' },
     ],
   },
   {
     id: 'activity',
-    label: 'Ciclo di attività',
-    sub: 'ritmo giornaliero',
+    label: 'Activity time',
+    sub: 'daily rhythm',
     getVal: (s) => s.activityCycle,
     categories: [
-      { key: 'Diurnal', label: 'Diurno' },
-      { key: 'Crepuscular / Cathemeral', label: 'Crepuscolare' },
-      { key: 'Nocturnal', label: 'Notturno' },
+      { key: 'Diurnal', label: 'Day' },
+      { key: 'Crepuscular / Cathemeral', label: 'Dawn/dusk' },
+      { key: 'Nocturnal', label: 'Night' },
     ],
   },
 ];
@@ -134,7 +134,7 @@ const MASS_TICKS = [
 
 const HALO_PARCHMENT = '#F2EAD9';
 
-// Colori progetto: grigio per LC/NT/VU, arancio per EN, rosso scuro per CR
+// Project colours: grey for LC/NT/VU, dark orange for EN, dark red for CR
 function getSpeciesPalette(sp) {
   const cat = sp.iucnCategory;
   if (cat === 'Critically Endangered') {
@@ -284,7 +284,7 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
   }, [baseSpecies]);
 
   // =========================================================================
-  // 1. LOGICA BIOLOGIA: BEESWARM + CURVE DI BÉZIER SU 4 ASSI CONTINUI
+  // 1. BIOLOGY TAB: BEESWARM + BÉZIER CURVES ON 4 CONTINUOUS AXES
   // =========================================================================
   const H_BIO = 440;
   const CARD_GAP = 12;
@@ -353,9 +353,9 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
         allMedianY: median(allY),
         nonThrMedianY: median(nonThrY),
         thrMedianY: median(thrY),
-        allMedianText: medAll != null ? col.formatFromLog(medAll) : 'N/D',
-        nonThrMedianText: medNonThr != null ? col.formatFromLog(medNonThr) : 'N/D',
-        thrMedianText: medThr != null ? col.formatFromLog(medThr) : 'N/D',
+        allMedianText: medAll != null ? col.formatFromLog(medAll) : 'n/a',
+        nonThrMedianText: medNonThr != null ? col.formatFromLog(medNonThr) : 'n/a',
+        thrMedianText: medThr != null ? col.formatFromLog(medThr) : 'n/a',
       };
     });
 
@@ -492,7 +492,7 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
   }, [hoveredBioPts]);
 
   // =========================================================================
-  // 2. LOGICA ECOLOGIA: PARALLEL COORDINATES (Y1 = MASSA → 4 TRATTI ECO)
+  // 2. ECOLOGY TAB: PARALLEL COORDINATES (BODY MASS → 4 LIFESTYLE TRAITS)
   // =========================================================================
   const H_ECO = 455;
   const ECO_TOP = 64;
@@ -618,7 +618,7 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
       const { sp, pts, pal } = item;
       const inCat = matchesEcoFilters(item);
 
-      // Se ci sono filtri attivi, nasconde completamente le linee escluse
+      // With active filters, lines outside the selection are hidden
       if (hasEcoFilters && !inCat) continue;
 
       ctx.beginPath();
@@ -733,20 +733,21 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
   return (
     <ViewFrame
       id="vista5b"
-      stepLabel="Vista 05B · Sintesi dei Tratti"
-      title="Profilo comparato: Biologia vs Ecologia"
-      question="Come si intrecciano i 4 tratti biologici e come si collega la taglia di ogni animale alle sue 4 scelte ecologiche?"
+      stepLabel="Chapter 06 · The big picture"
+      title="All eight traits together"
+      question="So far we looked at one trait at a time. What does an endangered mammal look like when we put all its traits side by side?"
       howToRead={
         domain === 'biology'
-          ? 'Beeswarm su 4 tratti biologici continui (scala log₁₀): ogni punto è una specie e le curve di Bézier collegano i profili individuali. Le barre orizzontali confrontano le mediane.'
-          : 'Parallel Coordinates ecologiche: ogni linea parte a sinistra dalla Massa corporea dell’animale (asse Y₁) e attraversa i 4 tratti ecologici (ordinata per taglia dentro ciascuna categoria).'
+          ? 'Body tab: 4 columns, one per body trait (log scale). Each dot is a species and each curve links the 4 values of the same species. The yellow mark is the median of endangered species, the white mark the median of the others.'
+          : 'Lifestyle tab: each line is one species. It starts from its body mass on the left and passes through its 4 lifestyle choices. The % next to each category is its share of endangered species.'
       }
       whatYouNotice={
         domain === 'biology'
-          ? 'Evidenziando le specie a rischio (arancio EN, rosso scuro CR), l’onda biologica sale su massa corporea, longevità e durata della gestazione, mentre scende sui cuccioli per parto.'
-          : 'Dalla massa corporea verso destra si osserva come i mammiferi medio-grandi convergano su Arboreo, Marino e 1 solo habitat con alto tasso di minaccia, mentre i piccoli pipistrelli scendono tutti su Aereo + Notturno.'
+          ? 'Endangered species share one shape: the yellow median sits above the white one for body mass, lifespan and pregnancy, and below it for babies per birth. In other words, they are bigger, live longer, breed later and have fewer young: a slow life.'
+          : 'Endangered lines (dark orange and dark red) gather on the same path: trees or sea, one single habitat, plant diet, active by day. Small bats take the opposite path (air, night) and are rarely endangered.'
       }
-      tryIt="Alterna tra 'Biologia' ed 'Ecologia', usa 'Evidenzia a rischio', passa il cursore su una linea o clicca una o più categorie ecologiche per incrociarne i flussi."
+      tryIt="Switch between the Body and Lifestyle tabs. In the Lifestyle tab, click one or more categories (for example Trees + 1 habitat) to follow only those species. Hover on a line to follow a single animal."
+      takeaway="Body and lifestyle point the same way. The most endangered mammal is not simply big: it is a slow breeder tied to one fragile place."
     >
       <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -760,7 +761,7 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                   : 'bg-slate-800 text-slate-300 hover:text-white'
               }`}
             >
-              Biologia (4 tratti continui)
+              Body (4 traits)
             </button>
             <button
               type="button"
@@ -771,7 +772,7 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                   : 'bg-slate-800 text-slate-300 hover:text-white'
               }`}
             >
-              Ecologia (Massa → 4 tratti)
+              Lifestyle (mass → 4 traits)
             </button>
           </div>
 
@@ -809,14 +810,14 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                 }`}
               />
               {highlightThreatened
-                ? 'Specie a rischio evidenziate'
-                : 'Evidenzia specie a rischio'}
+                ? 'Endangered species highlighted'
+                : 'Highlight endangered species'}
             </button>
           </div>
         </div>
 
         {/* =============================================================== */}
-        {/* TAB 1: BIOLOGIA — BEESWARM + CURVE DI BÉZIER                    */}
+        {/* TAB 1: BODY — BEESWARM + BÉZIER CURVES                           */}
         {/* =============================================================== */}
         {domain === 'biology' ? (
           <>
@@ -1048,15 +1049,15 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                   {highlightThreatened ? (
                     <>
                       <div className="font-mono text-red-400 font-bold">
-                        Minacciate: {col.thrMedianText}
+                        Endangered: {col.thrMedianText}
                       </div>
                       <div className="font-mono text-slate-400 text-[11px]">
-                        Non min.: {col.nonThrMedianText}
+                        Others: {col.nonThrMedianText}
                       </div>
                     </>
                   ) : (
                     <div className="font-mono text-slate-200 font-bold">
-                      Mediana globale: {col.allMedianText}
+                      Overall median: {col.allMedianText}
                     </div>
                   )}
                 </div>
@@ -1081,23 +1082,23 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                 </div>
               ) : (
                 <span className="text-slate-400">
-                  Specie con tutti e 4 i tratti biologici misurati: n = {bioCompleteCount} •{' '}
+                  Species with all 4 body traits known: n = {bioCompleteCount} •{' '}
                   {highlightThreatened
-                    ? 'Grigio = LC/NT/VU, Arancio = EN, Rosso scuro = CR; trattino giallo = mediana minacciate, bianco = non minacciate.'
-                    : 'Trattino bianco = mediana complessiva.'}
+                    ? 'Grey = LC/NT/VU, dark orange = EN, dark red = CR; yellow mark = median of endangered species, white mark = median of the others.'
+                    : 'White mark = overall median.'}
                 </span>
               )}
             </div>
           </>
         ) : (
           /* =============================================================== */
-          /* TAB 2: ECOLOGIA — PARALLEL COORDINATES (MASSA → 4 TRATTI ECO)   */
+          /* TAB 2: LIFESTYLE — PARALLEL COORDINATES (MASS → 4 TRAITS)   */
           /* =============================================================== */
           <>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 px-1">
               <span>
-                Clicca una o più categorie sugli assi (es. <strong>Marino</strong> +{' '}
-                <strong>3+ habitat</strong> + <strong>Carnivoro</strong>) per incrociarne i flussi
+                Click one or more categories on the axes (e.g. <strong>Trees</strong> +{' '}
+                <strong>1 habitat</strong> + <strong>Herbivore</strong>) to combine them
               </span>
 
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1124,13 +1125,13 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                     onClick={() => setSelectedEcoFilters({})}
                     className="px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-600 font-semibold cursor-pointer"
                   >
-                    Azzera
+                    Clear
                   </button>
                 )}
 
                 <span className="text-slate-400 font-mono ml-1">
                   n = {filteredEcoCount}
-                  {hasEcoFilters ? ` / ${ecoModel.lines.length}` : ''} specie
+                  {hasEcoFilters ? ` / ${ecoModel.lines.length}` : ''} species
                 </span>
               </div>
             </div>
@@ -1173,7 +1174,7 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                       fontSize="12"
                       fontWeight="800"
                     >
-                      Massa corporea
+                      Body mass
                     </text>
                     <text
                       x={ecoModel.axisX(0)}
@@ -1183,7 +1184,7 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                       fontSize="10"
                       fontFamily="monospace"
                     >
-                      scala log₁₀
+                      log₁₀ scale
                     </text>
                     <line
                       x1={ecoModel.axisX(0)}
@@ -1326,7 +1327,7 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                                 fontFamily="monospace"
                               >
                                 {highlightThreatened
-                                  ? `${band.ci.pct.toFixed(0)}% ris. (${band.n})`
+                                  ? `${band.ci.pct.toFixed(0)}% endang. (${band.n})`
                                   : `n=${band.n}`}
                               </text>
                             </g>
@@ -1387,8 +1388,8 @@ const View5bTraitsRecap = memo(function View5bTraitsRecap({ species, brush }) {
                 </div>
               ) : (
                 <span className="text-slate-400">
-                  Passa il cursore su una linea per seguire un singolo animale oppure clicca più
-                  categorie sugli assi per filtrare la combinazione.
+                  Hover on a line to follow one animal, or click categories on the axes to filter
+                  a combination.
                 </span>
               )}
             </div>

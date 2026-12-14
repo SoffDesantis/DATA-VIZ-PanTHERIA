@@ -27,15 +27,15 @@ const GES_Y_MAX = 2.85;
 
 function lonLabel(yLog) {
   const val = Math.pow(10, yLog);
-  if (val < 1) return `${val.toFixed(1).replace('.', ',')} a`;
-  return `${Math.round(val)} a`;
+  if (val < 1) return `${val.toFixed(1)} y`;
+  return `${Math.round(val)} y`;
 }
 
 function gesLabel(yLog) {
   const val = Math.round(Math.pow(10, yLog));
-  if (Math.abs(val - 30) <= 1) return '30 gg';
-  if (Math.abs(val - 300) <= 3) return '300 gg';
-  return `${val} gg`;
+  if (Math.abs(val - 30) <= 1) return '30 d';
+  if (Math.abs(val - 300) <= 3) return '300 d';
+  return `${val} d`;
 }
 
 function fitLogLogOLS(pairs) {
@@ -188,7 +188,7 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
         : [1, Math.log10(30), 2, Math.log10(300)];
     const formatYTick = yMetric === 'longevity' ? lonLabel : gesLabel;
 
-    // Griglia chiara e sottile
+    // Light grid
     ctx.strokeStyle = '#E2DAC8';
     ctx.lineWidth = 0.8;
     xTicks.forEach((xLog) => {
@@ -207,7 +207,7 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
       ctx.stroke();
     });
 
-    // Punti: grigio neutro per LC/NT/VU, arancio per EN, rosso per CR
+    // Points: grey for LC/NT/VU, dark orange for EN, dark red for CR
     points.forEach((sp) => {
       const yVal = yMetric === 'longevity' ? sp.logLongevity : sp.logGestation;
       if (yVal == null || !Number.isFinite(yVal)) return;
@@ -228,7 +228,7 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
       ctx.fill();
     });
 
-    // Retta log-log OLS con esponente e fascia IC 95%
+    // Log-log OLS line with 95% CI band
     if (regression) {
       const x1Log = X_MIN + 0.3;
       const x2Log = X_MAX - 0.3;
@@ -257,13 +257,13 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
       ctx.setLineDash([]);
     }
 
-    // Cornice plot
+    // Plot frame
     ctx.globalAlpha = 1;
     ctx.strokeStyle = '#262626';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(PAD.left, PAD.top, PLOT_W, PLOT_H);
 
-    // Tick e label asse X
+    // X axis ticks and labels
     ctx.fillStyle = '#16130E';
     ctx.font = `12px ${chartFont}`;
     ctx.textAlign = 'center';
@@ -277,7 +277,7 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
       ctx.fillText(xLabels[xLog], px, PAD.top + PLOT_H + 19);
     });
 
-    // Tick e label asse Y
+    // Y axis ticks and labels
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     yTicks.forEach((yLog) => {
@@ -289,13 +289,13 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
       ctx.fillText(formatYTick(yLog), PAD.left - 9, py);
     });
 
-    // Titoli degli assi in nero (#16130E) con lo stesso font del documento
+    // Axis titles in the same font as the page
     ctx.fillStyle = '#16130E';
     ctx.font = `600 13px ${chartFont}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(
-      'Massa corporea adulta (scala logaritmica)',
+      'Adult body mass (log scale)',
       PAD.left + PLOT_W / 2,
       SCATTER_H - 6
     );
@@ -305,8 +305,8 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
     ctx.rotate(-Math.PI / 2);
     ctx.fillText(
       yMetric === 'longevity'
-        ? 'Longevità massima (anni, scala logaritmica)'
-        : 'Gestazione (gg, scala logaritmica)',
+        ? 'Maximum lifespan (years, log scale)'
+        : 'Pregnancy length (days, log scale)',
       0,
       0
     );
@@ -355,36 +355,38 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
   return (
     <ViewFrame
       id="vista2"
-      stepLabel="Vista 02 · Biologia A"
-      title="Taglia e tempo di vita"
-      question="Crescere di taglia allunga la vita e la gestazione, ma aumenta la quota di specie in pericolo (EN o CR)?"
-      howToRead="In alto: scatter su scala logaritmica contro la massa corporea (commutabile a destra tra longevità in anni e gestazione in giorni), con retta log-log e fascia IC al 95%. In basso: curva % di specie in pericolo (EN o CR) per fascia di massa su tutte le specie disponibili, con banda IC Wilson al 95% allineata all'asse X."
-      whatYouNotice={`All'aumentare della massa cresce ${
-        yMetric === 'longevity' ? 'la longevità massima' : 'la durata della gestazione'
-      } con esponente log-log ${regression ? regression.slope.toFixed(2) : '—'} (IC 95%: ${
+      stepLabel="Chapter 02 · Body: size"
+      title="Bigger means slower"
+      question="Big animals live longer and have longer pregnancies. Are they also more endangered?"
+      howToRead="Top: each dot is a species. Left to right goes from light to heavy; bottom to top goes from short to long lifespan (or pregnancy). Both axes are on a log scale. The dashed line is the trend. Bottom: the share of endangered species (EN + CR) in each size class, with its 95% confidence band. Both charts share the same size axis."
+      whatYouNotice={`Heavier animals live slower: ${
+        yMetric === 'longevity' ? 'lifespan' : 'pregnancy length'
+      } grows steadily with body mass (log-log slope ${regression ? regression.slope.toFixed(2) : '—'}, 95% CI ${
         regression ? `${regression.ciLow.toFixed(2)}–${regression.ciHigh.toFixed(2)}` : '—'
-      }). Sulla quota in pericolo (EN o CR) si passa dal ${(c0?.pct ?? 0).toFixed(1)}% sotto i 100 g (n = ${
+      }). Risk grows too, but only up to a point: ${(c0?.pct ?? 0).toFixed(1)}% of species under 100 g are endangered (n = ${
         c0?.n ?? 0
-      }) al ${(c2?.pct ?? 0).toFixed(1)}% tra 1 e 10 kg (n = ${c2?.n ?? 0}), con un plateau intorno al ${(
+      }), ${(c2?.pct ?? 0).toFixed(1)}% between 1 and 10 kg (n = ${c2?.n ?? 0}), and then the curve stops rising: ${(
         c4?.pct ?? 0
-      ).toFixed(1)}% sopra i 100 kg (n = ${c4?.n ?? 0}).`}
-      tryIt="Usa il selettore laterale per passare da Longevità a Gestazione oppure filtra un ordine tassonomico."
+      ).toFixed(1)}% above 100 kg (n = ${c4?.n ?? 0}).`}
+      takeaway="Size matters, but it is not the whole story: past 1 kg, being bigger adds almost no extra risk. Size may be a proxy for something else that comes with it: a slow life."
+
+      tryIt="Use the buttons on the right to switch between lifespan and pregnancy length. Pick an order (for example Primates or Chiroptera) from the menu to see one group at a time. Hover on a dot to see the species."
     >
       <div
         ref={wrapRef}
         style={{ fontFamily: 'var(--font-sans), system-ui, -apple-system, sans-serif' }}
         className="relative p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-5"
       >
-        {/* Legenda interna coerente + Filtro ordine */}
+        {/* Legend + order filter */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-4 text-xs text-slate-200 bg-slate-950/70 px-3.5 py-2 rounded-lg border border-slate-800">
-            <span className="font-bold text-slate-300">Legenda:</span>
+            <span className="font-bold text-slate-300">Legend:</span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="w-3 h-3 rounded-full inline-block border border-black/30"
                 style={{ backgroundColor: PALETTE.nonThreatened }}
               />
-              LC / NT / VU (non minacciate)
+              LC / NT / VU (not endangered)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
@@ -402,12 +404,12 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-4 border-t-2 border-dashed border-[#16130E] inline-block" />
-              Retta log-log (IC 95%)
+              Trend line (95% CI)
             </span>
           </div>
 
           <select
-            aria-label="Filtra per ordine tassonomico"
+            aria-label="Filter by taxonomic order"
             value={effectiveOrder}
             onChange={(e) => {
               const val = e.target.value;
@@ -416,16 +418,16 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
             }}
             className="bg-slate-950 border border-slate-700 text-slate-100 text-xs rounded px-3 py-2 cursor-pointer"
           >
-            <option value="ALL">Tutti gli ordini tassonomici</option>
+            <option value="ALL">All taxonomic orders</option>
             {orders.map((o) => (
               <option key={o.name} value={o.name}>
-                {o.name} (n = {o.count.toLocaleString('it-IT')})
+                {o.name} (n = {o.count.toLocaleString('en-US')})
               </option>
             ))}
           </select>
         </div>
 
-        {/* Scatter a sinistra + Selettore laterale a clic per passare da Longevità a Gestazione */}
+        {/* Scatter + side switch between lifespan and pregnancy */}
         <div
           onMouseLeave={() => setHovered(null)}
           className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
@@ -434,23 +436,23 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
             <canvas
               ref={canvasRef}
               onMouseMove={handleCanvasMove}
-              aria-label={`Scatter su scala logaritmica di massa corporea e ${
-                yMetric === 'longevity' ? 'longevità massima' : 'durata della gestazione'
-              } su ${points.length} specie.`}
+              aria-label={`Log-scale scatter of body mass and ${
+                yMetric === 'longevity' ? 'maximum lifespan' : 'pregnancy length'
+              } for ${points.length} species.`}
               className="w-full h-auto block rounded bg-[#FAF7F0] border border-[#262626]/30 cursor-crosshair"
             />
           </div>
 
           <div
             role="group"
-            aria-label="Seleziona variabile temporale su asse Y"
+            aria-label="Choose the Y axis variable"
             className="lg:col-span-3 flex flex-col justify-center gap-2.5 p-3.5 rounded-lg bg-slate-950/70 border border-slate-800"
           >
             <div className="text-xs font-bold text-slate-200">
-              Variabile su asse Y
+              Y axis
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Clicca per cambiare misura rispetto alla massa corporea:
+              Click to change what is compared with body mass:
             </p>
 
             <button
@@ -463,11 +465,11 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
                   : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
               }`}
             >
-              <div>Longevità massima (anni)</div>
+              <div>Maximum lifespan (years)</div>
               <div className="text-[11px] text-slate-400 mt-0.5">
                 {yMetric === 'longevity' && regression
-                  ? `Esponente ${regression.slope.toFixed(2)} · n=${regression.n.toLocaleString('it-IT')}`
-                  : 'Durata di vita in anni'}
+                  ? `Slope ${regression.slope.toFixed(2)} · n=${regression.n.toLocaleString('en-US')}`
+                  : 'How long it can live'}
               </div>
             </button>
 
@@ -481,16 +483,16 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
                   : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
               }`}
             >
-              <div>Gestazione (gg)</div>
+              <div>Pregnancy length (days)</div>
               <div className="text-[11px] text-slate-400 mt-0.5">
                 {yMetric === 'gestation' && regression
-                  ? `Esponente ${regression.slope.toFixed(2)} · n=${regression.n.toLocaleString('it-IT')}`
-                  : 'Durata gestazione in giorni'}
+                  ? `Slope ${regression.slope.toFixed(2)} · n=${regression.n.toLocaleString('en-US')}`
+                  : 'How long the pregnancy lasts'}
               </div>
             </button>
           </div>
 
-          {/* Tooltip vicino al cursore */}
+          {/* Tooltip */}
           {hovered && (
             <div
               style={{
@@ -508,15 +510,15 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
                 {hovered.binomial}
               </div>
               <div className="pt-1 border-t border-neutral-700 text-[11px] space-y-0.5">
-                <div>Massa: <strong>{formatMass(hovered.massG)}</strong></div>
+                <div>Mass: <strong>{formatMass(hovered.massG)}</strong></div>
                 {yMetric === 'longevity' && hovered.longevityY != null && (
-                  <div>Longevità: <strong>{hovered.longevityY.toFixed(1)} anni</strong></div>
+                  <div>Lifespan: <strong>{hovered.longevityY.toFixed(1)} years</strong></div>
                 )}
                 {yMetric === 'gestation' && hovered.gestationD != null && (
-                  <div>Gestazione: <strong>{Math.round(hovered.gestationD)} gg</strong></div>
+                  <div>Pregnancy: <strong>{Math.round(hovered.gestationD)} days</strong></div>
                 )}
                 <div>
-                  Stato:{' '}
+                  Status:{' '}
                   <strong style={{ color: IUCN_META[hovered.iucnCategory]?.color || '#D4D4D4' }}>
                     {hovered.iucnCategory}
                   </strong>
@@ -526,12 +528,12 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
           )}
         </div>
 
-        {/* Curva continua con banda IC Wilson 95% allineata all'asse X (massa) */}
+        {/* Risk curve with 95% Wilson band, aligned with the mass axis above */}
         <div className="w-full bg-[#FAF7F0] rounded border border-[#262626]/30 p-2">
           <svg
             viewBox={`0 0 ${W} ${CURVE_H}`}
             role="img"
-            aria-label="Curva della quota di specie in pericolo EN o CR per fascia di massa con banda di confidenza Wilson al 95%."
+            aria-label="Share of endangered species (EN or CR) by size class with 95% Wilson confidence band."
             className="w-full h-auto block select-none"
           >
             {(() => {
@@ -574,7 +576,7 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
                     fontSize="12.5"
                     fontWeight="600"
                   >
-                    % in pericolo (EN + CR) per fascia di massa su tutte le specie (IC Wilson 95%)
+                    % endangered (EN + CR) by size class, all species (95% Wilson CI)
                   </text>
 
                   {[0, 25, 50].filter((t) => t <= maxPct).map((tick) => (
@@ -655,7 +657,7 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
                           fill="#404040"
                           fontSize="11.5"
                         >
-                          n={m.n.toLocaleString('it-IT')}
+                          n={m.n.toLocaleString('en-US')}
                         </text>
                       </g>
                     );
@@ -666,16 +668,15 @@ const View2BiologyTime = memo(function View2BiologyTime({ species, brush, onTogg
           </svg>
         </div>
 
-        {/* Nota metodologica sintetica */}
+        {/* Short method note */}
         <div className="text-xs text-slate-300 border-t border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2">
           <span>
-            Scatter su <strong>{points.length.toLocaleString('it-IT')}</strong> specie con{' '}
-            {yMetric === 'longevity' ? 'longevità' : 'gestazione'} riportata; curva di rischio
-            calcolata su tutte le specie disponibili per fascia di massa.
+            Scatter: <strong>{points.length.toLocaleString('en-US')}</strong> species with a known{' '}
+            {yMetric === 'longevity' ? 'lifespan' : 'pregnancy length'}. Risk curve: all species
+            with a known body mass.
           </span>
           <span className="text-slate-400">
-            Nota: i dati temporali risentono dello sforzo di osservazione; la regressione OLS non
-            corregge per la non indipendenza filogenetica tra specie imparentate.
+            Note: related species are not independent, so the trend line is descriptive only.
           </span>
         </div>
       </div>

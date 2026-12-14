@@ -9,17 +9,19 @@ import View5bTraitsRecap from './components/View5bTraitsRecap';
 import View6Simulator from './components/View6Simulator';
 import View7Placement from './components/View7Placement';
 import MethodsAndLimits from './components/MethodsAndLimits';
+import Conclusion from './components/Conclusion';
 
 const NAV_ITEMS = [
-  { id: 'vista1', label: '01 · Fragilità' },
-  { id: 'vista2', label: '02 · Taglia & Vita' },
-  { id: 'vista3', label: '03 · Riproduzione' },
-  { id: 'vista4', label: '04 · Dove Vivi' },
-  { id: 'vista5', label: '05 · Come Vivi' },
-  { id: 'vista5b', label: '05B · Sintesi' },
-  { id: 'vista6', label: '06 · Simulatore' },
-  { id: 'vista7', label: '07 · Collocazione' },
-  { id: 'metodo', label: 'Metodo' },
+  { id: 'vista1', label: '01 · The problem' },
+  { id: 'vista2', label: '02 · Size' },
+  { id: 'vista3', label: '03 · Babies' },
+  { id: 'vista4', label: '04 · Where' },
+  { id: 'vista5', label: '05 · How' },
+  { id: 'vista5b', label: '06 · Big picture' },
+  { id: 'vista6', label: '07 · Your animal' },
+  { id: 'vista7', label: '08 · Placement' },
+  { id: 'conclusion', label: 'Takeaways' },
+  { id: 'metodi', label: 'Data & limits' },
 ];
 
 const DEFAULT_USER_ANIMAL = {
@@ -49,8 +51,8 @@ export default function App() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/data/mammals_clean.json').then((r) => r.json()),
-      fetch('/data/model_coefficients.json')
+      fetch(`${import.meta.env.BASE_URL}data/mammals_clean.json`).then((r) => r.json()),
+      fetch(`${import.meta.env.BASE_URL}data/model_pca.json`)
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
     ])
@@ -61,7 +63,7 @@ export default function App() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error('Errore caricamento dataset:', err);
+        console.error('Error while loading the dataset:', err);
         setLoading(false);
       });
   }, []);
@@ -102,7 +104,7 @@ export default function App() {
       <div className="natgeo-atlas min-h-screen flex flex-col items-center justify-center gap-4 text-[#f6efe0]">
         <div className="w-11 h-16 border-4 border-[#ffcc00] bg-[#14120e] animate-pulse" />
         <p className="font-animali text-xs uppercase tracking-widest text-[#ffcc00]">
-          Apertura Atlante COMBINE × IUCN Red List...
+          Loading the COMBINE × IUCN Red List atlas...
         </p>
       </div>
     );
@@ -110,7 +112,7 @@ export default function App() {
 
   return (
     <div className="natgeo-atlas min-h-screen text-[#f6efe0] selection:bg-[#ffcc00] selection:text-[#14120e]">
-      {/* Barra di navigazione sticky verde botanico scuro */}
+      {/* Sticky navigation bar */}
       <header className="sticky top-0 z-40 bg-[#0d1914]/95 backdrop-blur border-b-2 border-[#14120e] shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <a href="#top" className="flex items-center gap-2.5 shrink-0 group">
@@ -146,13 +148,13 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Barra del Brushing globale in carta pergamena */}
+        {/* Global filter bar (shared by all views) */}
         {hasActiveBrush && (
           <div className="bg-[#efe2c6] text-[#14120e] border-t-2 border-[#14120e] px-4 py-1.5 text-xs">
             <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-animali font-extrabold uppercase tracking-wider text-[10px] px-2 py-0.5 bg-[#ffcc00] border border-[#14120e]">
-                  Filtro attivo
+                  Active filter
                 </span>
                 {brush.iucnCategory && (
                   <span className="px-2 py-0.5 bg-[#fbf4e4] border border-[#14120e] font-bold">
@@ -161,12 +163,12 @@ export default function App() {
                 )}
                 {brush.sizeClass && (
                   <span className="px-2 py-0.5 bg-[#fbf4e4] border border-[#14120e] font-bold">
-                    Taglia: {brush.sizeClass}
+                    Size: {brush.sizeClass}
                   </span>
                 )}
                 {brush.order && (
                   <span className="px-2 py-0.5 bg-[#fbf4e4] border border-[#14120e] font-bold">
-                    Ordine: {brush.order}
+                    Order: {brush.order}
                   </span>
                 )}
               </div>
@@ -175,14 +177,14 @@ export default function App() {
                 onClick={clearBrush}
                 className="font-animali px-2.5 py-0.5 bg-[#14120e] text-[#ffcc00] font-bold cursor-pointer hover:opacity-90"
               >
-                Azzera filtri ×
+                Clear filters ×
               </button>
             </div>
           </div>
         )}
       </header>
 
-      {/* Copertina editoriale stile tavola naturalistica */}
+      {/* Cover */}
       <main id="top" className="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
         <div className="pt-10 pb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="flex items-start gap-5 max-w-3xl">
@@ -193,21 +195,23 @@ export default function App() {
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="natgeo-badge px-2.5 py-0.5 text-[10px] uppercase tracking-widest">
-                  Atlante Empirico · COMBINE × IUCN Red List
+                  A data story · COMBINE × IUCN Red List
                 </span>
                 <span className="italic text-sm text-[#e5dec9]">
-                  {species.length.toLocaleString('it-IT')} specie terrestri e acquatiche
+                  {species.length.toLocaleString('en-US')} mammal species
                 </span>
               </div>
 
               <h1 className="font-animali text-4xl sm:text-5xl md:text-6xl font-black uppercase text-[#f6efe0] leading-[1.08]">
-                Nati lenti, <span className="text-[#ffcc00]">a rischio?</span>
+                The mammal <span className="text-[#ffcc00]">survival guide</span>
               </h1>
 
               <p className="text-lg sm:text-xl text-[#e7decb] leading-relaxed">
-                Biologia ed ecologia dell’estinzione nei mammiferi: conta di più{' '}
-                <strong className="text-[#ffcc00] font-bold">come sei fatto</strong> o{' '}
-                <strong className="text-[#ffcc00] font-bold">come vivi</strong>?
+                Elephants, rhinos and whales make the headlines, but is being big really what
+                puts a mammal at risk? We follow 4,764 species to ask one question: does extinction
+                risk depend more on{' '}
+                <strong className="text-[#ffcc00] font-bold">how an animal is built</strong> or on{' '}
+                <strong className="text-[#ffcc00] font-bold">how it lives</strong>?
               </p>
             </div>
           </div>
@@ -215,17 +219,18 @@ export default function App() {
           <div className="antique-postit p-4 pb-5 max-w-sm shrink-0 space-y-2 text-xs">
             <div className="flex items-center justify-between border-b border-[#241e16]/25 pb-1.5">
               <span className="font-animali font-extrabold uppercase tracking-wider text-[11px]">
-                Nota d’Archivio
+                The route
               </span>
               <span className="px-1.5 py-0.5 bg-[#ffcc00] border border-[#14120e] font-bold text-[10px]">
-                IC 95% Wilson
+                8 chapters
               </span>
             </div>
             <p className="text-[#231f1a] leading-relaxed">
-              Confrontiamo <strong>4 tratti biologici</strong> (massa, longevità,
-              gestazione, cuccioli/parto) e <strong>4 dimensioni ecologiche</strong>{' '}
-              (strato, habitat, dieta, ciclo di attività), controllando l’effetto
-              della taglia prima della regressione logistica validata.
+              First we see how big the problem is. Then we test{' '}
+              <strong>4 body traits</strong> (size, lifespan, pregnancy length, babies per
+              birth) and <strong>4 lifestyle traits</strong> (where it lives, number of
+              habitats, diet, time of activity). At the end you build your own animal and see
+              where it would land.
             </p>
           </div>
         </div>
@@ -267,6 +272,8 @@ export default function App() {
           brush={brush}
           onToggleIucn={(cat) => toggleBrush('iucnCategory', cat)}
         />
+
+        <Conclusion />
 
         <MethodsAndLimits species={species} modelData={modelData} />
       </main>

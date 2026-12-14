@@ -8,15 +8,15 @@ import {
 } from '../utils/biology';
 
 const ACTIVITIES = [
-  { id: 'Diurnal', label: 'Diurno', startDeg: -90, endDeg: 30 },
-  { id: 'Nocturnal', label: 'Notturno', startDeg: 30, endDeg: 150 },
-  { id: 'Crepuscular / Cathemeral', label: 'Crepuscolare / Catemerale', startDeg: 150, endDeg: 270 },
+  { id: 'Diurnal', label: 'Day', startDeg: -90, endDeg: 30 },
+  { id: 'Nocturnal', label: 'Night', startDeg: 30, endDeg: 150 },
+  { id: 'Crepuscular / Cathemeral', label: 'Dawn/dusk or mixed', startDeg: 150, endDeg: 270 },
 ];
 
 const DIETS = [
-  { id: 'Herbivore', label: 'Erbivori', rInner: 46, rOuter: 86 },
-  { id: 'Omnivore', label: 'Onnivori', rInner: 90, rOuter: 130 },
-  { id: 'Carnivore', label: 'Carnivori', rInner: 134, rOuter: 174 },
+  { id: 'Herbivore', label: 'Herbivores', rInner: 46, rOuter: 86 },
+  { id: 'Omnivore', label: 'Omnivores', rInner: 90, rOuter: 130 },
+  { id: 'Carnivore', label: 'Carnivores', rInner: 134, rOuter: 174 },
 ];
 
 const IUCN_ORDER = [
@@ -169,16 +169,16 @@ const View5EcologicalClock = memo(function View5EcologicalClock({ species, brush
   return (
     <ViewFrame
       id="vista5"
-      stepLabel="Vista 05 · Ecologia B"
-      title="Come vivi"
-      question="La combinazione tra orario di attività (diurno, notturno, crepuscolare) e dieta modula la vulnerabilità?"
-      howToRead="Orologio ecologico: i 3 spicchi rappresentano il ciclo di attività e i 3 anelli concentrici la dieta (interno = erbivori, medio = onnivori, esterno = carnivori). Ogni settore è diviso nelle categorie IUCN (LC, NT, VU, EN, CR) con i rispettivi colori."
+      stepLabel="Chapter 05 · Lifestyle: how"
+      title="When you are active, and what you eat"
+      question="Is it safer to be active by day or by night? To eat plants or other animals?"
+      howToRead="Read it like a clock. The 3 slices are the time of activity (day, night, dawn/dusk or mixed). The 3 rings are the diet: inner = herbivores, middle = omnivores, outer = carnivores. Each piece is split into the IUCN colours, so more dark orange and dark red means more risk."
       whatYouNotice={
         topCell
-          ? `La nicchia più vulnerabile è ${topCell.activity.label.toLowerCase()} × ${topCell.diet.label.toLowerCase()} con il ${topCell.displayPct.toFixed(1)}% di minacciate (IC 95%: ${topCell.ciLow.toFixed(1)}%–${topCell.ciHigh.toFixed(1)}%, n=${topCell.n}).`
-          : 'Le differenze tra diete e ritmi circadiano-crepuscolari variano sensibilmente.'
+          ? `The riskiest lifestyle is being a ${topCell.activity.label.toLowerCase()}-active ${topCell.diet.label.toLowerCase().replace(/s$/, '')}: ${topCell.displayPct.toFixed(1)}% are endangered (95% CI ${topCell.ciLow.toFixed(1)}%–${topCell.ciHigh.toFixed(1)}%, n = ${topCell.n})${sizeControlled ? ' when we compare animals of the same body size' : '. Think of gorillas, rhinos and antelopes. Night-active omnivores and carnivores are the safest groups, at around 10%'}.`
+          : 'Risk changes a lot between diets and activity times.'
       }
-      tryIt="Passa il mouse su un settore per leggere la % di minacciate e non minacciate, cliccalo per isolare uno spicchio di attività oppure confronta i dati a parità di taglia."
+      tryIt="Hover on a piece to read its numbers. Click a slice to isolate day, night or dawn/dusk. Then press 'Same body size' to check that the result is not just about big animals."
     >
       <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -190,7 +190,7 @@ const View5EcologicalClock = memo(function View5EcologicalClock({ species, brush
                 !sizeControlled ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'
               }`}
             >
-              % Grezza osservata
+              Observed %
             </button>
             <button
               type="button"
@@ -199,7 +199,7 @@ const View5EcologicalClock = memo(function View5EcologicalClock({ species, brush
                 sizeControlled ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'
               }`}
             >
-              % A parità di taglia
+              Same body size (standardised %)
             </button>
           </div>
 
@@ -299,17 +299,17 @@ const View5EcologicalClock = memo(function View5EcologicalClock({ species, brush
               })}
 
               <text x={cx} y={cy + 4} textAnchor="middle" fill="#94A3B8" fontSize="10" fontWeight="700">
-                DIETA × ATTIVITÀ
+                DIET × TIME
               </text>
             </svg>
           </div>
 
           <div className="lg:col-span-6 space-y-3 text-xs">
             <div className="p-3.5 rounded-lg bg-slate-950/80 border border-slate-800 space-y-1.5">
-              <div className="font-bold text-slate-200">Struttura degli anelli</div>
-              <p className="text-slate-400">• <strong>Anello interno:</strong> Erbivori (Herbivore)</p>
-              <p className="text-slate-400">• <strong>Anello intermedio:</strong> Onnivori (Omnivore)</p>
-              <p className="text-slate-400">• <strong>Anello esterno:</strong> Carnivori (Carnivore)</p>
+              <div className="font-bold text-slate-200">Rings</div>
+              <p className="text-slate-400">• <strong>Inner ring:</strong> herbivores (eat plants)</p>
+              <p className="text-slate-400">• <strong>Middle ring:</strong> omnivores (eat everything)</p>
+              <p className="text-slate-400">• <strong>Outer ring:</strong> carnivores (eat animals)</p>
             </div>
 
             {isolatedActivity && (
@@ -318,7 +318,7 @@ const View5EcologicalClock = memo(function View5EcologicalClock({ species, brush
                 onClick={() => setIsolatedActivity(null)}
                 className="px-3 py-1.5 rounded bg-slate-800 text-amber-300 font-bold cursor-pointer"
               >
-                Mostra tutti gli spicchi (attivo: {isolatedActivity})
+                Show all slices (now: {isolatedActivity})
               </button>
             )}
 
@@ -329,18 +329,18 @@ const View5EcologicalClock = memo(function View5EcologicalClock({ species, brush
                     {hoveredCell.activity.label} × {hoveredCell.diet.label} (n={hoveredCell.n})
                   </div>
                   <div className="text-slate-300">
-                    Minacciate:{' '}
-                    <strong className="text-amber-300">
+                    Endangered:{' '}
+                    <strong className="text-red-400">
                       {(sizeControlled ? hoveredCell.stdPct : hoveredCell.rawPct).toFixed(1)}%
                     </strong>
-                    {!sizeControlled && ` (${hoveredCell.k})`} • Non minacciate:{' '}
-                    <strong className="text-emerald-300">
+                    {!sizeControlled && ` (${hoveredCell.k})`} • Not endangered:{' '}
+                    <strong className="text-slate-200">
                       {(
                         100 - (sizeControlled ? hoveredCell.stdPct : hoveredCell.rawPct)
                       ).toFixed(1)}
                       %
                     </strong>
-                    {!sizeControlled && ` (${hoveredCell.notThr})`} • IC 95%:{' '}
+                    {!sizeControlled && ` (${hoveredCell.notThr})`} • 95% CI:{' '}
                     {hoveredCell.ciLow.toFixed(1)}%–{hoveredCell.ciHigh.toFixed(1)}%
                   </div>
                   <div className="text-slate-400 text-[11px]">
@@ -351,8 +351,8 @@ const View5EcologicalClock = memo(function View5EcologicalClock({ species, brush
                 </div>
               ) : (
                 <span className="text-slate-400">
-                  Passa il mouse su un settore dell&apos;orologio per leggere % di minacciate, non
-                  minacciate, ripartizione IUCN e intervallo di Wilson al 95%.
+                  Hover on a piece of the clock to read the share of endangered species, the IUCN
+                  mix and the 95% confidence interval.
                 </span>
               )}
             </div>

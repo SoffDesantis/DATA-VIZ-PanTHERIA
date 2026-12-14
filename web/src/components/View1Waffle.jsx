@@ -7,7 +7,7 @@ import {
   wilsonCI,
 } from '../utils/biology';
 
-const COLS = 96; // 96 * 50 = 4.800 celle per 4.764 specie (1 quadratino = 1 specie)
+const COLS = 96; // 96 * 50 = 4,800 cells for 4,764 species (1 square = 1 species)
 
 const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) {
   const [hoveredSp, setHoveredSp] = useState(null);
@@ -29,7 +29,7 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
       }
     });
 
-    // Ordina ogni categoria per massa corporea crescente
+    // Inside each category, species are sorted by body mass (small to large)
     IUCN_CATEGORIES.forEach((cat) => {
       byCat[cat].sort((a, b) => (a.massG || 0) - (b.massG || 0));
     });
@@ -58,7 +58,7 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
       };
     });
 
-    // Calcolo diretto su EN + CR (LC, NT, VU sono trattate come non minacciate)
+    // Share of endangered species = EN + CR (LC, NT, VU stay grey)
     const thrCount = ordered.filter(
       (s) => s.iucnCategory === 'Endangered' || s.iucnCategory === 'Critically Endangered'
     ).length;
@@ -92,24 +92,25 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
   return (
     <ViewFrame
       id="vista1"
-      stepLabel="Vista 01 · Introduzione"
-      title="Quanto è fragile la fauna?"
-      question="Quanti mammiferi viventi valutati sono oggi in pericolo di estinzione (EN o CR)?"
-      howToRead="Ogni quadratino rappresenta 1 singola specie reale (n = 4.764): in scala di grigi le categorie trattate come non minacciate (LC, NT, VU), in arancio Endangered (EN) e in rosso Critically Endangered (CR). Dentro ciascuna categoria le specie sono ordinate per massa corporea crescente."
-      whatYouNotice={`Il ${threatenedSummary.pct.toFixed(1)}% dei mammiferi valutati (IC 95%: ${threatenedSummary.low.toFixed(1)}%–${threatenedSummary.high.toFixed(1)}%, n = ${threatenedSummary.k.toLocaleString('it-IT')}/${threatenedSummary.n.toLocaleString('it-IT')}) rientra nelle categorie EN o CR, mentre l'${(100 - threatenedSummary.pct).toFixed(1)}% rientra in LC, NT o VU.`}
-      tryIt="Clicca su una categoria IUCN nella legenda per evidenziare quelle stesse specie in tutte le viste successive."
+      stepLabel="Chapter 01 · The problem"
+      title="How fragile are mammals today?"
+      question="Out of every 100 mammal species, how many are close to disappearing?"
+      howToRead="Each square is one real species (4,764 in total). Grey squares are LC, NT and VU. Dark orange is Endangered (EN) and dark red is Critically Endangered (CR). Inside each block, species go from the smallest to the largest."
+      whatYouNotice={`About 1 mammal species in 6 is endangered: ${threatenedSummary.pct.toFixed(1)}% are EN or CR (95% CI: ${threatenedSummary.low.toFixed(1)}%–${threatenedSummary.high.toFixed(1)}%, ${threatenedSummary.k.toLocaleString('en-US')} of ${threatenedSummary.n.toLocaleString('en-US')} species). The coloured squares are not only at the end of the blocks: endangered species come in every size, from tiny shrews to giant whales.`}
+      takeaway="If size alone explained extinction risk, all the colour would sit at the end of each block. It does not, so something else must matter. The next chapters look for it." 
+      tryIt="Hover on a square to meet the species. Click a category (for example CR) to highlight the same species in all the next charts. Click it again to remove the filter."
     >
       <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-5">
-        {/* Intestazione sintetica con numero grande + chip filtro attivo */}
+        {/* Headline number + active filter chip */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div className="flex items-baseline gap-3.5">
             <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               {threatenedSummary.pct.toFixed(1)}%
             </span>
             <div className="text-xs sm:text-sm text-slate-300">
-              <strong className="text-white">Specie in pericolo (EN + CR)</strong> ·{' '}
-              {threatenedSummary.k.toLocaleString('it-IT')} su{' '}
-              {threatenedSummary.n.toLocaleString('it-IT')} valutate (IC 95%:{' '}
+              <strong className="text-white">Endangered species (EN + CR)</strong> ·{' '}
+              {threatenedSummary.k.toLocaleString('en-US')} of{' '}
+              {threatenedSummary.n.toLocaleString('en-US')} assessed (95% CI:{' '}
               {threatenedSummary.low.toFixed(1)}%–{threatenedSummary.high.toFixed(1)}%)
             </div>
           </div>
@@ -120,12 +121,12 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
               onClick={() => onToggleIucn(brush.iucnCategory)}
               className="px-3 py-1 rounded bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
             >
-              Filtro attivo: {brush.iucnCategory} ×
+              Active filter: {brush.iucnCategory} ×
             </button>
           )}
         </div>
 
-        {/* Legenda interattiva con IC Wilson 95% */}
+        {/* Clickable legend with 95% Wilson CI */}
         <div className="flex flex-wrap items-center gap-2.5">
           {categoryStats.map((st) => {
             const isSelected = brush.iucnCategory === st.category;
@@ -149,14 +150,14 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
                   <span>{st.meta.label}</span>
                 </div>
                 <div className="mt-1 text-[11px] text-slate-400">
-                  {st.pct.toFixed(1)}% (IC: {st.low.toFixed(1)}–{st.high.toFixed(1)}%, n={st.count.toLocaleString('it-IT')})
+                  {st.pct.toFixed(1)}% (CI: {st.low.toFixed(1)}–{st.high.toFixed(1)}%, n={st.count.toLocaleString('en-US')})
                 </div>
               </button>
             );
           })}
         </div>
 
-        {/* Waffle chart fluido + Tooltip vicino al cursore */}
+        {/* Waffle chart + tooltip next to the cursor */}
         <div
           ref={chartWrapRef}
           onMouseMove={handleMouseMove}
@@ -164,14 +165,14 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
           className="relative w-full"
         >
           <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span>↑ Massa corporea minore (inizio blocco)</span>
-            <span>1 quadratino = 1 specie · Massa corporea maggiore ↓</span>
+            <span>↑ Smaller body mass (start of each block)</span>
+            <span>1 square = 1 species · Larger body mass ↓</span>
           </div>
 
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}
             role="img"
-            aria-label={`Waffle chart di 4.764 mammiferi: ${threatenedSummary.pct.toFixed(1)}% in pericolo (EN o CR) e ${(100 - threatenedSummary.pct).toFixed(1)}% in LC, NT o VU.`}
+            aria-label={`Waffle chart of 4,764 mammals: ${threatenedSummary.pct.toFixed(1)}% endangered (EN or CR) and ${(100 - threatenedSummary.pct).toFixed(1)}% LC, NT or VU.`}
             className="w-full h-auto block select-none"
           >
             {orderedSpecies.map((sp, i) => {
@@ -194,7 +195,7 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
                   fill={meta?.color || '#7A7A7A'}
                   fillOpacity={dimmed ? 0.16 : 0.96}
                   tabIndex={0}
-                  aria-label={`${sp.displayName}, ordine ${sp.order}, massa ${formatMass(sp.massG)}, stato ${sp.iucnCategory}`}
+                  aria-label={`${sp.displayName}, order ${sp.order}, mass ${formatMass(sp.massG)}, status ${sp.iucnCategory}`}
                   className="cursor-pointer transition-opacity focus:outline-none"
                   onMouseEnter={() => setHoveredSp(sp)}
                   onFocus={() => setHoveredSp(sp)}
@@ -209,7 +210,7 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
               );
             })}
 
-            {/* Etichette dirette a destra dei blocchi IUCN */}
+            {/* Direct labels to the right of each IUCN block */}
             {categoryBlocks.map((blk) => {
               const startRow = Math.floor(blk.startIndex / COLS);
               const endRow = Math.floor((blk.startIndex + Math.max(0, blk.count - 1)) / COLS);
@@ -239,7 +240,7 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
             })}
           </svg>
 
-          {/* Tooltip ancorato vicino al puntatore */}
+          {/* Tooltip */}
           {hoveredSp && (
             <div
               style={{
@@ -257,8 +258,8 @@ const View1Waffle = memo(function View1Waffle({ species, brush, onToggleIucn }) 
                 {hoveredSp.binomial}
               </div>
               <div className="pt-1 border-t border-neutral-700 flex items-center justify-between gap-2 text-[11px]">
-                <span>Ordine: <strong>{hoveredSp.order}</strong></span>
-                <span>Massa: <strong>{formatMass(hoveredSp.massG)}</strong></span>
+                <span>Order: <strong>{hoveredSp.order}</strong></span>
+                <span>Mass: <strong>{formatMass(hoveredSp.massG)}</strong></span>
               </div>
               <div className="flex items-center gap-1.5 pt-0.5 text-[11px]">
                 <span

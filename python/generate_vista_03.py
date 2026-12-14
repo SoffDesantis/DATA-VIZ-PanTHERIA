@@ -1,4 +1,14 @@
-"""Generate the interactive Plotly page embedded by the React reproduction-view wrapper."""
+"""Chapter 03 of the web app: pregnancy length vs babies per birth (Plotly, Python).
+
+What this script does:
+1. reads the clean dataset (web/public/data/mammals_clean.json, made by prepare_data.py);
+2. builds one Plotly figure for all species and one for each size class;
+3. writes a single HTML page (web/public/vista_03_reproduction.html) that the React app
+   shows inside an iframe. The page talks to the app with postMessage, so the global
+   filters (IUCN category, order, size class) stay in sync.
+
+Run it from the project folder:  python python/generate_vista_03.py
+"""
 
 import html
 import json
@@ -14,19 +24,20 @@ INPUT_JSON = ROOT_DIR / "web" / "public" / "data" / "mammals_clean.json"
 OUTPUT_HTML = ROOT_DIR / "web" / "public" / "vista_03_reproduction.html"
 
 # =============================================================================
-# COSTANTI CROMATICHE E TIPOGRAFICHE (STILE PERGAMENA / LUISS ATLANTE)
+# COLOURS AND FONTS: the same ones used by the React charts (web/src/index.css)
 # =============================================================================
-PARCHMENT = "#F2EAD9"
-PLOT_BG = "#FAF7F0"
-INK = "#14120E"
-GREY = "#6E695F"
-GREY_VU = "#57534A"
-ORANGE_EN = "#C85A17"
-RED_CR = "#992B25"
-YELLOW = "#FACC15"
+PARCHMENT = "#EFE2C6"      # parchment card, same as the other charts
+PLOT_BG = "#FAF7F0"        # plot area, same as Chapter 02
+INK = "#14120E"            # text and borders
+GRID = "#E2DAC8"           # light grid, same as Chapter 02
+GREY = "#7A7A7A"           # LC / NT / VU (not endangered), same grey as Chapter 02
+ORANGE_EN = "#C85A17"      # Endangered (EN)
+RED_CR = "#992B25"         # Critically Endangered (CR)
+YELLOW = "#FFCC00"         # active buttons and filters
 WHITE = "#FFFFFF"
 
-FONT_FAMILY = "Cormorant Garamond, Georgia, serif"
+FONT_FAMILY = "Libre Baskerville, Cormorant Garamond, Georgia, serif"   # body text
+TITLE_FONT = "Cinzel, Georgia, serif"                                   # titles and buttons
 
 X_DOMAIN = (0.9, 2.9)
 Y_DOMAIN = (-0.25, 1.3)
@@ -48,25 +59,19 @@ PLOT_GROUPS = [
 ]
 
 
-def _as_bool(value):
-    if isinstance(value, str):
-        return value.strip().lower() in {"true", "1", "yes"}
-    return bool(value)
-
-
 def load_species():
     if not INPUT_JSON.exists():
-        raise FileNotFoundError(f"Dataset non trovato: {INPUT_JSON}")
+        raise FileNotFoundError(f"Dataset not found: {INPUT_JSON}")
     with INPUT_JSON.open(encoding="utf-8") as source:
         rows = json.load(source)
     if not isinstance(rows, list):
-        raise ValueError(f"Il dataset deve contenere una lista di specie: {INPUT_JSON}")
+        raise ValueError(f"The dataset must be a list of species: {INPUT_JSON}")
 
     df = pd.DataFrame(rows)
     required = {"body_mass_g", "gestation_days", "litter_size", "iucn_category"}
     missing = sorted(required.difference(df.columns))
     if missing:
-        raise ValueError(f"Colonne mancanti nel dataset: {', '.join(missing)}")
+        raise ValueError(f"Missing columns in the dataset: {', '.join(missing)}")
 
     for column in ("body_mass_g", "gestation_days", "litter_size"):
         df[column] = pd.to_numeric(df[column], errors="coerce")
@@ -81,13 +86,10 @@ def load_species():
     df["iucn_category"] = df["iucn_category"].fillna("Least Concern").astype(str)
     df["order"] = df.get("order", pd.Series("Unknown", index=df.index)).fillna("Unknown").astype(str)
     df["size_class"] = df.get("size_class", pd.Series(index=df.index, dtype=object)).fillna("")
-    df["is_threatened"] = [
-        _as_bool(flag) or category in {"Endangered", "Critically Endangered"}
-        for flag, category in zip(
-            df.get("is_threatened", pd.Series(False, index=df.index)),
-            df["iucn_category"],
-        )
-    ]
+    # Same rule as the rest of the app: "endangered" = EN + CR only (VU stays grey).
+    # Note: the is_threatened column in the JSON also counts VU (IUCN definition used by the model),
+    # so we do not use it here.
+    df["is_threatened"] = df["iucn_category"].isin(["Endangered", "Critically Endangered"])
     df["common_name"] = df.get("common_name", df["binomial"]).fillna(df["binomial"]).astype(str)
     df["binomial"] = df.get("binomial", pd.Series("Unknown", index=df.index)).fillna("Unknown").astype(str)
     df["display_name"] = np.where(
@@ -201,9 +203,9 @@ def make_figure(df, size_id):
                 y=y_values,
                 mode="markers",
                 name={
-                    "non-threatened": "LC / NT / VU",
-                    "endangered": "EN",
-                    "critically-endangered": "CR",
+                    "non-threatened": "LC / NT / VU (not endangered)",
+                    "endangered": "Endangered (EN)",
+                    "critically-endangered": "Critically Endangered (CR)",
                 }[group_id],
                 marker={
                     "color": color,
@@ -217,10 +219,10 @@ def make_figure(df, size_id):
                 hovertemplate=(
                     "<b>%{customdata[0]}</b><br>"
                     "<i>%{customdata[1]}</i><br>"
-                    "Massa: %{customdata[2]:,.0f} g<br>"
-                    "Gestazione: %{customdata[3]:.0f} gg<br>"
-                    "Cuccioli/parto: %{customdata[4]:.1f}<br>"
-                    "Stato: %{customdata[5]}<extra></extra>"
+                    "Mass: %{customdata[2]:,.0f} g<br>"
+                    "Pregnancy: %{customdata[3]:.0f} days<br>"
+                    "Babies per birth: %{customdata[4]:.1f}<br>"
+                    "Status: %{customdata[5]}<extra></extra>"
                 ),
             )
         )
@@ -238,7 +240,7 @@ def make_figure(df, size_id):
                     xaxis="x2",
                     yaxis="y2",
                     mode="lines",
-                    name=f"Distribuzione gestazione · {name}",
+                    name=f"Pregnancy distribution · {name}",
                     line={"color": color, "width": 2.2},
                     opacity=opacity,
                     hoverinfo="skip",
@@ -255,7 +257,7 @@ def make_figure(df, size_id):
                     xaxis="x3",
                     yaxis="y3",
                     mode="lines",
-                    name=f"Distribuzione cuccioli · {name}",
+                    name=f"Babies distribution · {name}",
                     line={"color": color, "width": 2.2},
                     opacity=opacity,
                     hoverinfo="skip",
@@ -264,24 +266,24 @@ def make_figure(df, size_id):
             )
 
     inside_ci, outside_ci, difference = calculate_stats(df)
-    size_label = "tutte le taglie"
+    size_label = "all sizes"
     if size_id != "ALL":
         size_label = next((label for key, label in MASS_CLASSES if key == size_id), size_id)
     if inside_ci["n"] < 15:
         slow_note = (
-            f"Su {size_label} il campione nel quadrante è ridotto "
-            f"(n = {inside_ci['n']}): interpretare con cautela."
+            f"For {size_label} there are only {inside_ci['n']} species in the slow corner: "
+            f"read this result with care."
         )
     elif difference:
         slow_note = (
-            f"Su {size_label}, nel riquadro ≥ 100 gg e ≤ 2 cuccioli le specie in pericolo "
-            f"(EN o CR) sono il {inside_ci['pct']:.1f}% (n = {inside_ci['n']}) contro "
-            f"il {outside_ci['pct']:.1f}% fuori dal riquadro (n = {outside_ci['n']}; "
-            f"differenza {difference['pct']:+.1f} punti %, IC 95%: "
-            f"{difference['low']:.1f}%–{difference['high']:.1f}%)."
+            f"For {size_label}: in the slow corner (pregnancy ≥ 100 days, ≤ 2 babies) "
+            f"{inside_ci['pct']:.1f}% of species are endangered (n = {inside_ci['n']}), "
+            f"against {outside_ci['pct']:.1f}% outside it (n = {outside_ci['n']}). "
+            f"Difference: {difference['pct']:+.1f} points (95% CI "
+            f"{difference['low']:.1f} to {difference['high']:.1f})."
         )
     else:
-        slow_note = "Campione insufficiente per confrontare i due gruppi."
+        slow_note = "Not enough species to compare the two groups."
 
     figure.add_shape(
         type="rect",
@@ -301,11 +303,11 @@ def make_figure(df, size_id):
         y=Y_DOMAIN[0] + 0.04,
         xref="x",
         yref="y",
-        text="≥ 100 gg · ≤ 2 cuccioli",
+        text="Slow corner: ≥ 100 days · ≤ 2 babies",
         showarrow=False,
         xanchor="right",
         yanchor="bottom",
-        font={"color": RED_CR, "size": 12, "family": FONT_FAMILY},
+        font={"color": RED_CR, "size": 12, "family": TITLE_FONT},
         visible=False,
     )
 
@@ -313,7 +315,8 @@ def make_figure(df, size_id):
         autosize=True,
         height=470,
         margin={"l": 74, "r": 82, "t": 62, "b": 54},
-        paper_bgcolor=PARCHMENT,
+        paper_bgcolor=PLOT_BG,
+        hoverlabel={"bgcolor": INK, "bordercolor": YELLOW, "font": {"family": FONT_FAMILY, "color": "#FAF7F0", "size": 12}},
         plot_bgcolor=PLOT_BG,
         font={"family": FONT_FAMILY, "color": INK, "size": 13},
         legend={
@@ -323,17 +326,20 @@ def make_figure(df, size_id):
             "xanchor": "left",
             "font": {"family": FONT_FAMILY, "size": 12, "color": INK},
             "bgcolor": "rgba(0,0,0,0)",
+            "title": {"text": ""},
         },
         xaxis={
             "domain": [0.08, 0.78],
             "range": list(X_DOMAIN),
             "tickvals": [1, math.log10(30), 2, math.log10(300), math.log10(700)],
-            "ticktext": ["10 gg", "30 gg", "100 gg", "300 gg", "700 gg"],
-            "title": {"text": "Durata della gestazione (giorni, scala logaritmica)", "font": {"family": FONT_FAMILY, "size": 14, "color": INK}},
+            "ticktext": ["10 d", "30 d", "100 d", "300 d", "700 d"],
+            "title": {"text": "Pregnancy length (days, log scale)", "font": {"family": FONT_FAMILY, "size": 13, "color": INK}},
             "tickfont": {"family": FONT_FAMILY, "size": 12, "color": INK},
             "showgrid": True,
-            "gridcolor": "rgba(110, 105, 95, 0.25)",
+            "gridcolor": GRID,
             "zeroline": False,
+            "linecolor": "#262626",
+            "mirror": True,
             "anchor": "y",
         },
         yaxis={
@@ -341,11 +347,13 @@ def make_figure(df, size_id):
             "range": list(Y_DOMAIN),
             "tickvals": [0, math.log10(2), math.log10(5), 1],
             "ticktext": ["1", "2", "5", "10"],
-            "title": {"text": "Cuccioli per parto (scala logaritmica)", "font": {"family": FONT_FAMILY, "size": 14, "color": INK}},
+            "title": {"text": "Babies per birth (log scale)", "font": {"family": FONT_FAMILY, "size": 13, "color": INK}},
             "tickfont": {"family": FONT_FAMILY, "size": 12, "color": INK},
             "showgrid": True,
-            "gridcolor": "rgba(110, 105, 95, 0.25)",
+            "gridcolor": GRID,
             "zeroline": False,
+            "linecolor": "#262626",
+            "mirror": True,
             "anchor": "x",
         },
         xaxis2={
@@ -415,7 +423,7 @@ def make_html(plots, selected_size):
     size_buttons = [
         f'<button type="button" class="size-button{" active" if key == selected_size else ""}" '
         f'data-size="{key}" aria-pressed="{str(key == selected_size).lower()}">{html.escape(label)}</button>'
-        for key, label in [("ALL", "Tutte le taglie"), *MASS_CLASSES]
+        for key, label in [("ALL", "All sizes"), *MASS_CLASSES]
     ]
     stats_markup = []
     for size_id, size_label, _figure, stats in plots:
@@ -425,33 +433,37 @@ def make_html(plots, selected_size):
             f'<section class="stats-panel{" active" if size_id == selected_size else ""}" '
             f'id="stats-{size_id}" data-size="{html.escape(size_id)}">'
             '<div class="stats-grid">'
-            f'<article><span>Nel quadrante (≥100 gg, ≤2)</span><strong>{inside["pct"]:.1f}%</strong>'
-            f'<small>{inside["k"]} minacciate su {inside["n"]} · IC 95% {inside["low"]:.1f}–{inside["high"]:.1f}%</small></article>'
-            f'<article><span>Fuori dal quadrante</span><strong>{outside["pct"]:.1f}%</strong>'
-            f'<small>{outside["k"]} minacciate su {outside["n"]} · IC 95% {outside["low"]:.1f}–{outside["high"]:.1f}%</small></article>'
-            f'<article><span>Specie misurate · {html.escape(size_label)}</span><strong>n = {stats["total"]:,}</strong>'
-            f'<small>EN e CR conteggiate come minacciate</small></article>'
+            f'<article><span>Inside the slow corner</span><strong>{inside["pct"]:.1f}%</strong>'
+            f'<small>{inside["k"]} endangered of {inside["n"]} · 95% CI {inside["low"]:.1f}–{inside["high"]:.1f}%</small></article>'
+            f'<article><span>Outside the slow corner</span><strong>{outside["pct"]:.1f}%</strong>'
+            f'<small>{outside["k"]} endangered of {outside["n"]} · 95% CI {outside["low"]:.1f}–{outside["high"]:.1f}%</small></article>'
+            f'<article><span>Species measured · {html.escape(size_label)}</span><strong class="ink">n = {stats["total"]:,}</strong>'
+            f'<small>Endangered = EN + CR</small></article>'
             "</div>"
             f'<p class="slow-note">{html.escape(stats["note"])}</p>'
             "</section>"
         )
 
     return f"""<!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vista 03 · Il costo di riprodursi</title>
+  <title>Chapter 03 · The cost of having few, late babies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <style>
+    /* Same look as the React charts: parchment card, ink borders, yellow active buttons */
     * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      padding: 16px;
-      background: #F2EAD9;
-      color: #14120E;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 14px;
-      line-height: 1.4;
+      padding: 18px;
+      background: linear-gradient(145deg, #f8f1e1 0%, #efe2c6 55%, #e5d2ad 100%);
+      color: {INK};
+      font-family: {FONT_FAMILY};
+      font-size: 13px;
+      line-height: 1.45;
     }}
     .toolbar {{
       display: flex;
@@ -467,57 +479,54 @@ def make_html(plots, selected_size):
       align-items: center;
       gap: 8px;
     }}
+    .toolbar-label {{
+      font-family: {TITLE_FONT};
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }}
     button {{
-      border: 1.5px solid #14120E;
-      border-radius: 8px;
-      padding: 6px 13px;
-      background: #F2EAD9;
-      color: #14120E;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }}
-    button:hover {{
-      background: #EAE2D0;
-    }}
-    button.active {{
-      background: #FACC15;
-      color: #14120E;
-      border-color: #14120E;
+      border: 1.5px solid #2b241a;
+      border-radius: 4px;
+      padding: 6px 12px;
+      background: #f7eed9;
+      color: {INK};
+      font-family: {TITLE_FONT};
+      font-size: 12px;
       font-weight: 700;
-      box-shadow: 0 1px 4px rgba(20, 18, 14, 0.15);
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }}
+    button:hover {{ background: #ebd9b5; }}
+    button.active {{
+      background: {YELLOW};
+      border: 2px solid {INK};
+      box-shadow: 2px 2px 0 {INK};
+      font-weight: 800;
     }}
     .legend-item {{
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-weight: 600;
-      font-size: 13px;
+      font-size: 12px;
     }}
     .dot {{
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.3);
       display: inline-block;
-    }}
-    .quadrant {{
-      border-color: #14120E;
-    }}
-    .quadrant.active {{
-      background: #FACC15;
-      color: #14120E;
-      font-weight: 700;
     }}
     .plot-panel, .stats-panel {{ display: none; }}
     .plot-panel.active, .stats-panel.active {{ display: block; }}
     .chart-shell {{
-      padding: 8px;
-      border: 1.5px solid #14120E;
-      border-radius: 12px;
-      background: #FAF7F0;
-      box-shadow: 0 2px 8px rgba(20, 18, 14, 0.05);
+      padding: 6px;
+      border: 1px solid rgba(38, 38, 38, 0.3);
+      border-radius: 4px;
+      background: {PLOT_BG};
     }}
     .stats-grid {{
       display: grid;
@@ -528,36 +537,34 @@ def make_html(plots, selected_size):
     .stats-grid article {{
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 12px;
-      border: 1.5px solid #14120E;
-      border-radius: 8px;
-      background: #FAF7F0;
+      gap: 3px;
+      padding: 11px 12px;
+      border: 1.5px solid #2b241a;
+      border-radius: 4px;
+      background: linear-gradient(160deg, #fcf6e8 0%, #f1e3c6 100%);
     }}
     .stats-grid span {{
-      font-size: 13px;
-      font-weight: 600;
-      color: #14120E;
+      font-family: {TITLE_FONT};
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
     }}
     .stats-grid strong {{
-      color: #992B25;
-      font-size: 20px;
+      color: {RED_CR};
+      font-size: 22px;
       font-weight: 700;
     }}
-    .stats-grid small {{
-      color: #57534A;
-      font-size: 12px;
-    }}
+    .stats-grid strong.ink {{ color: {INK}; }}
+    .stats-grid small {{ color: #3d3428; font-size: 11.5px; }}
     .slow-note {{
       margin: 12px 0 0;
       padding: 10px 14px;
-      border: 1.5px solid #14120E;
-      border-left: 4px solid #C85A17;
-      border-radius: 8px;
-      background: #FAF7F0;
-      color: #14120E;
-      font-size: 13.5px;
-      line-height: 1.5;
+      border: 1.5px solid #2b241a;
+      border-left: 5px solid {ORANGE_EN};
+      border-radius: 4px;
+      background: #fbf4e4;
+      font-size: 13px;
     }}
     .footnote {{
       display: flex;
@@ -566,33 +573,30 @@ def make_html(plots, selected_size):
       gap: 8px;
       margin-top: 12px;
       padding-top: 8px;
-      border-top: 1px solid rgba(20, 18, 14, 0.15);
-      color: #575043;
-      font-size: 12px;
+      border-top: 1px solid #c2b08e;
+      color: #3d3428;
+      font-size: 11.5px;
     }}
     @media (max-width: 760px) {{
       .stats-grid {{ grid-template-columns: 1fr; }}
-      .toolbar {{ align-items: flex-start; }}
     }}
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <div class="size-buttons" role="group" aria-label="Filtra per classe di massa">
+    <div class="size-buttons" role="group" aria-label="Filter by size class">
+      <span class="toolbar-label">Size class</span>
       {''.join(size_buttons)}
     </div>
     <div class="legend">
-      <span class="legend-item"><i class="dot" style="background:{GREY}"></i>LC/NT/VU</span>
-      <span class="legend-item"><i class="dot" style="background:{ORANGE_EN}"></i>EN</span>
-      <span class="legend-item"><i class="dot" style="background:{RED_CR}"></i>CR</span>
-      <button type="button" id="quadrant-toggle" class="quadrant" aria-pressed="false">Mostra ≥100 gg &amp; ≤2 cuccioli</button>
+      <button type="button" id="quadrant-toggle" class="quadrant" aria-pressed="false">Show the slow corner</button>
     </div>
   </div>
   <div class="chart-shell">{''.join(figure_fragments)}</div>
   {''.join(stats_markup)}
   <div class="footnote">
-    <span>Marginali KDE normalizzate per gruppo (forma, non volume); jitter verticale leggero per ridurre la sovrapposizione.</span>
-    <span>EN e CR sono considerate specie minacciate; IC calcolati con metodo Wilson.</span>
+    <span>Side curves: density of each group, scaled to the same height (they show shape, not size). Dots are moved up or down a little so they do not overlap.</span>
+    <span>Endangered = EN + CR · 95% CI with the Wilson method.</span>
   </div>
   <script>
     const plotIds = {json.dumps(plot_configs, ensure_ascii=False)};
@@ -628,8 +632,8 @@ def make_html(plots, selected_size):
       event.currentTarget.classList.toggle("active", showQuadrant);
       event.currentTarget.setAttribute("aria-pressed", String(showQuadrant));
       event.currentTarget.textContent = showQuadrant
-        ? "Nascondi ≥100 gg & ≤2 cuccioli"
-        : "Mostra ≥100 gg & ≤2 cuccioli";
+        ? "Hide the slow corner"
+        : "Show the slow corner";
       Object.values(plotIds).forEach((plotId) => {{
         const plot = document.getElementById(plotId);
         if (plot && plot.data) {{
@@ -679,18 +683,18 @@ def make_html(plots, selected_size):
 def main():
     species = load_species()
     plots = []
-    for size_id, size_label in [("ALL", "tutte le taglie"), *MASS_CLASSES]:
+    for size_id, size_label in [("ALL", "all sizes"), *MASS_CLASSES]:
         figure, stats = make_figure(species, size_id)
         plots.append((size_id, size_label, figure, stats))
 
     selected = next((key for key, _label in MASS_CLASSES if key == "ALL"), "ALL")
     OUTPUT_HTML.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_HTML.write_text(make_html(plots, selected), encoding="utf-8")
-    print(f"Vista 03 Python generata: {OUTPUT_HTML}")
-    print(f"Specie con gestazione e cuccioli/parto misurati: {len(species):,}")
+    print(f"Chapter 03 page written: {OUTPUT_HTML}")
+    print(f"Species with pregnancy length and babies per birth: {len(species):,}")
     for size_id, size_label in MASS_CLASSES:
         count = int((species["size_class"] == size_id).sum())
-        print(f"{size_label}: {count:,} specie")
+        print(f"{size_label}: {count:,} species")
 
 
 if __name__ == "__main__":

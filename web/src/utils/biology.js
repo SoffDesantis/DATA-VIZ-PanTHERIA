@@ -6,8 +6,8 @@ export const IUCN_CATEGORIES = [
   'Critically Endangered',
 ];
 
-// Scale di grigio neutro puro per LC, NT, VU;
-// Arancio intenso ma meno saturo (#C85A17) per EN; Rosso intenso ma meno saturo (#992B25) per CR.
+// Colour rule used on the whole page:
+// neutral greys for LC, NT, VU (not highlighted), dark orange #C85A17 for EN, dark red #992B25 for CR.
 export const IUCN_META = {
   'Least Concern': {
     short: 'LC',
@@ -51,34 +51,34 @@ export const PALETTE = {
 
 export const ITALIAN_LABELS = {
   foraging_stratum: {
-    Ground: 'Suolo',
-    Arboreal: 'Arboreo',
-    Aerial: 'Aereo (pipistrelli)',
-    Scansorial: 'Scansoriale',
-    Marine: 'Marino',
+    Ground: 'Ground',
+    Arboreal: 'Trees (arboreal)',
+    Aerial: 'Air (bats)',
+    Scansorial: 'Ground and trees (scansorial)',
+    Marine: 'Sea (marine)',
   },
   habitat_bin: {
-    '1': '1 habitat (specialista)',
-    '2': '2 habitat',
-    '3+': '3+ habitat (generalista)',
+    '1': '1 habitat (specialist)',
+    '2': '2 habitats',
+    '3+': '3+ habitats (generalist)',
   },
   trophic_level: {
-    Herbivore: 'Erbivoro',
-    Omnivore: 'Onnivoro',
-    Carnivore: 'Carnivoro',
+    Herbivore: 'Herbivore',
+    Omnivore: 'Omnivore',
+    Carnivore: 'Carnivore',
   },
   activity_cycle: {
-    Diurnal: 'Diurno',
-    Nocturnal: 'Notturno',
-    'Crepuscular / Cathemeral': 'Crepuscolare / Catemerale',
+    Diurnal: 'Day (diurnal)',
+    Nocturnal: 'Night (nocturnal)',
+    'Crepuscular / Cathemeral': 'Dawn, dusk or mixed (crepuscular / cathemeral)',
   },
 };
 
 export const MASS_CLASSES = [
   { id: 'micro', label: '< 100 g', name: 'Micro (< 100 g)', minG: 0, maxG: 100 },
-  { id: 'small', label: '100 g – 1 kg', name: 'Piccoli (100 g–1 kg)', minG: 100, maxG: 1_000 },
-  { id: 'medium', label: '1 – 10 kg', name: 'Medi (1–10 kg)', minG: 1_000, maxG: 10_000 },
-  { id: 'large', label: '10 – 100 kg', name: 'Grandi (10–100 kg)', minG: 10_000, maxG: 100_000 },
+  { id: 'small', label: '100 g – 1 kg', name: 'Small (100 g–1 kg)', minG: 100, maxG: 1_000 },
+  { id: 'medium', label: '1 – 10 kg', name: 'Medium (1–10 kg)', minG: 1_000, maxG: 10_000 },
+  { id: 'large', label: '10 – 100 kg', name: 'Large (10–100 kg)', minG: 10_000, maxG: 100_000 },
   { id: 'mega', label: '> 100 kg', name: 'Megafauna (> 100 kg)', minG: 100_000, maxG: Infinity },
 ];
 
@@ -109,7 +109,7 @@ export function wilsonCI(k, n, z = 1.96) {
 
 export function formatMass(grams) {
   const g = Number(grams);
-  if (!Number.isFinite(g) || g <= 0) return 'N/D';
+  if (!Number.isFinite(g) || g <= 0) return 'n/a';
   if (g < 1000) return `${g < 10 ? g.toFixed(1) : Math.round(g)} g`;
   const kg = g / 1000;
   if (kg < 1000) return `${kg < 10 ? kg.toFixed(2) : kg < 100 ? kg.toFixed(1) : Math.round(kg)} kg`;
@@ -133,7 +133,7 @@ export function normalizeSpeciesRow(raw, idx = 0) {
   const common = String(raw.common_name || binomial).trim();
   const iucnCategory = String(raw.iucn_category || '').trim();
 
-  // Solo EN e CR sono evidenziate come minacciate; LC, NT e VU sono trattate come non minacciate
+  // In this atlas only EN and CR count as 'endangered' (highlighted); LC, NT and VU stay grey
   const isThreatened =
     iucnCategory === 'Endangered' || iucnCategory === 'Critically Endangered';
 
@@ -268,9 +268,9 @@ export function evaluateUserAnimal(userInput, modelData) {
     ciHigh = bootProbs[Math.floor(bootProbs.length * 0.975)];
   }
 
-  let tier = 'Moderato';
-  if (prob < risk_thresholds.low_max) tier = 'Basso';
-  else if (prob > risk_thresholds.high_min) tier = 'Alto';
+  let tier = 'Moderate';
+  if (prob < risk_thresholds.low_max) tier = 'Low';
+  else if (prob > risk_thresholds.high_min) tier = 'High';
 
   let pc1 = 0;
   let pc2 = 0;
@@ -280,24 +280,24 @@ export function evaluateUserAnimal(userInput, modelData) {
   }
 
   const groupedPush = [
-    { label: 'Massa corporea', push: contributions.find((c) => c.feature === 'log_body_mass_g')?.push || 0 },
-    { label: 'Longevità', push: contributions.find((c) => c.feature === 'log_longevity_years')?.push || 0 },
-    { label: 'Gestazione', push: contributions.find((c) => c.feature === 'log_gestation_days')?.push || 0 },
-    { label: 'Cuccioli / parto', push: contributions.find((c) => c.feature === 'log_litter_size')?.push || 0 },
+    { label: 'Body mass', push: contributions.find((c) => c.feature === 'log_body_mass_g')?.push || 0 },
+    { label: 'Max lifespan', push: contributions.find((c) => c.feature === 'log_longevity_years')?.push || 0 },
+    { label: 'Pregnancy length', push: contributions.find((c) => c.feature === 'log_gestation_days')?.push || 0 },
+    { label: 'Babies per birth', push: contributions.find((c) => c.feature === 'log_litter_size')?.push || 0 },
     {
-      label: 'Strato foraggiamento',
+      label: 'Where it feeds',
       push: contributions.filter((c) => c.feature.startsWith('foraging_stratum_')).reduce((a, b) => a + b.push, 0),
     },
     {
-      label: 'N° habitat',
+      label: 'Number of habitats',
       push: contributions.filter((c) => c.feature.startsWith('habitat_bin_')).reduce((a, b) => a + b.push, 0),
     },
     {
-      label: 'Dieta',
+      label: 'Diet',
       push: contributions.filter((c) => c.feature.startsWith('trophic_level_')).reduce((a, b) => a + b.push, 0),
     },
     {
-      label: 'Ciclo attività',
+      label: 'Activity time',
       push: contributions.filter((c) => c.feature.startsWith('activity_cycle_')).reduce((a, b) => a + b.push, 0),
     },
   ].sort((a, b) => Math.abs(b.push) - Math.abs(a.push));

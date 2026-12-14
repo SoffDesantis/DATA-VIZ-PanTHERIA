@@ -1,0 +1,4 @@
+log_build*.txt
+_tmp/
+__pycache__/
+.DS_Store
